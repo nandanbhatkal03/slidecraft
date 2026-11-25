@@ -1,0 +1,83 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ——— Menu Bar ——— -->
+    <sys:String x:Key="Menu_File">ಕಡತ</sys:String>
+    <sys:String x:Key="Menu_Edit">ಸಂಪಾದಿಸಿ</sys:String>
+    <sys:String x:Key="Menu_Insert">ಸೇರಿಸಿ</sys:String>
+    <sys:String x:Key="Menu_Slideshow">ಸ್ಲೈಡ್‌ಶೋ</sys:String>
+    <sys:String x:Key="Menu_Language">ಭಾಷೆ</sys:String>
+    <sys:String x:Key="Menu_Help">ಸಹಾಯ</sys:String>
+
+    <!-- File menu -->
+    <sys:String x:Key="Cmd_New">ಹೊಸ</sys:String>
+    <sys:String x:Key="Cmd_Open">ತೆರೆ</sys:String>
+    <sys:String x:Key="Cmd_Save">ಉಳಿಸಿ</sys:String>
+    <sys:String x:Key="Cmd_SaveAs">ಹೆಸರಿಟ್ಟು ಉಳಿಸಿ</sys:String>
+    <sys:String x:Key="Cmd_ExportPptx">PPTX ರಫ್ತು</sys:String>
+    <sys:String x:Key="Cmd_Exit">ನಿರ್ಗಮಿಸಿ</sys:String>
+
+    <!-- Edit menu -->
+    <sys:String x:Key="Cmd_Undo">ರದ್ದುಮಾಡಿ</sys:String>
+    <sys:String x:Key="Cmd_Redo">ಮರಳಿ ಮಾಡಿ</sys:String>
+    <sys:String x:Key="Cmd_Delete">ಅಳಿಸಿ</sys:String>
+
+    <!-- Insert menu -->
+    <sys:String x:Key="Cmd_AddSlide">ಸ್ಲೈಡ್ ಸೇರಿಸಿ</sys:String>
+    <sys:String x:Key="Cmd_AddTextBox">ಪಠ್ಯ ಪೆಟ್ಟಿಗೆ</sys:String>
+    <sys:String x:Key="Cmd_AddImage">ಚಿತ್ರ</sys:String>
+    <sys:String x:Key="Cmd_AddShape">ಆಕಾರ</sys:String>
+
+    <!-- Slideshow menu -->
+    <sys:String x:Key="Cmd_StartSlideshow">ಸ್ಲೈಡ್‌ಶೋ ಆರಂಭಿಸಿ</sys:String>
+
+    <!-- Help menu -->
+    <sys:String x:Key="Cmd_About">ಕುರಿತು</sys:String>
+
+    <!-- ——— Toolbar & FormatBar ——— -->
+    <sys:String x:Key="Tool_Bold">ಬೋಲ್ಡ್</sys:String>
+    <sys:String x:Key="Tool_Italic">ಇಟಾಲಿಕ್</sys:String>
+    <sys:String x:Key="Tool_FontSize">ಅಕ್ಷರ ಗಾತ್ರ</sys:String>
+    <sys:String x:Key="Tool_FontColour">ಬಣ್ಣ</sys:String>
+
+    <!-- ——— Slide panel ——— -->
+    <sys:String x:Key="Label_Transition">ಪರಿವರ್ತನೆ:</sys:String>
+    <sys:String x:Key="Transition_None">ಯಾವುದೂ ಇಲ್ಲ</sys:String>
+    <sys:String x:Key="Transition_Fade">ಮಸುಕು</sys:String>
+    <sys:String x:Key="Transition_Push">ತಳ್ಳು</sys:String>
+    <sys:String x:Key="Transition_Wipe">ಒರೆಸು</sys:String>
+
+    <!-- ——— Layout selector ——— -->
+    <sys:String x:Key="Label_Layout">ವಿನ್ಯಾಸ:</sys:String>
+    <sys:String x:Key="Layout_Blank">ಖಾಲಿ</sys:String>
+    <sys:String x:Key="Layout_TitleOnly">ಶೀರ್ಷಿಕೆ ಮಾತ್ರ</sys:String>
+    <sys:String x:Key="Layout_TitleContent">ಶೀರ್ಷಿಕೆ + ವಿಷಯ</sys:String>
+
+    <!-- ——— Status bar ——— -->
+    <sys:String x:Key="Status_SlideCount">ಸ್ಲೈಡ್: {0}/{1}</sys:String>
+    <sys:String x:Key="Status_Ready">ಸಿದ್ಧ</sys:String>
+    <sys:String x:Key="Status_Saved">ಉಳಿಸಲಾಗಿದೆ</sys:String>
+    <sys:String x:Key="Status_Exported">ರಫ್ತಾಗಿದೆ</sys:String>
+
+    <!-- ——— Dialogs & Messages ——— -->
+    <sys:String x:Key="Msg_UnsavedChanges">ಉಳಿಸದ ಬದಲಾವಣೆಗಳಿವೆ. ಮುಂದುವರಿಸುವುದೇ?</sys:String>
+    <sys:String x:Key="Msg_About">slidecraft v1.0\n© 2025</sys:String>
+    <sys:String x:Key="Dlg_OpenTitle">ಕಡತ ತೆರೆ</sys:String>
+    <sys:String x:Key="Dlg_SaveTitle">ಕಡತ ಉಳಿಸಿ</sys:String>
+    <sys:String x:Key="Dlg_ExportTitle">PPTX ರಫ್ತು</sys:String>
+    <sys:String x:Key="Dlg_JsonFilter">JSON ಕಡತಗಳು (*.json)|*.json</sys:String>
+    <sys:String x:Key="AppTitle">slidecraft</sys:String>
+
+    <!-- ——— Additional keys (Phase 1) ——— -->
+    <sys:String x:Key="Cmd_MoveUp">ಮೇಲೆ ಸರಿಸಿ</sys:String>
+    <sys:String x:Key="Cmd_MoveDown">ಕೆಳಗೆ ಸರಿಸಿ</sys:String>
+    <sys:String x:Key="Msg_SaveFailed">ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ</sys:String>
+    <sys:String x:Key="Msg_Confirm">ದೃಢೀಕರಿಸಿ</sys:String>
+    <sys:String x:Key="Dlg_ImageTitle">ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ</sys:String>
+    <sys:String x:Key="Dlg_PptxFilter">PowerPoint ಕಡತಗಳು (*.pptx)|*.pptx</sys:String>
+    <sys:String x:Key="Dlg_ImageFilter">ಚಿತ್ರ ಕಡತಗಳು|*.png;*.jpg;*.jpeg;*.bmp;*.gif</sys:String>
+    <sys:String x:Key="Slideshow_Hint">ಸ್ಲೈಡ್‌ಶೋ ನಿಲ್ಲಿಸಲು Esc ಒತ್ತಿ</sys:String>
+    <sys:String x:Key="Msg_NoSlides">ತೋರಿಸಲು ಸ್ಲೈಡ್‌ಗಳಿಲ್ಲ</sys:String>
+</ResourceDictionary>
+
