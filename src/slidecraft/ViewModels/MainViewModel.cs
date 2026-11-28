@@ -18,22 +18,33 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly IPptxService _pptxService;
     private readonly IDialogService _dialogService;
+    private readonly ISettingsService _settings;
+    private readonly IThemeService _theme;
+    private readonly IClipboardService _clipboard;
     private readonly RelayUndoStack _undoStack = new();
     private readonly LocalizationService _localization = LocalizationService.Instance;
 
     // ── Observable state ─────────────────────────────────────────────
 
     /// <summary>The underlying presentation model.</summary>
-    [ObservableProperty] private PresentationModel _presentation = new();
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    private PresentationModel _presentation = new();
 
     /// <summary>Currently selected slide.</summary>
-    [ObservableProperty] private SlideViewModel? _currentSlide;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SlideStatusText), nameof(CurrentTransition))]
+    private SlideViewModel? _currentSlide;
 
     /// <summary>Currently selected element on the active slide.</summary>
-    [ObservableProperty] private ElementViewModel? _selectedElement;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FontSizeText), nameof(HasTextSelection))]
+    private ElementViewModel? _selectedElement;
 
     /// <summary>Whether the presentation has unsaved changes.</summary>
-    [ObservableProperty] private bool _isDirty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    private bool _isDirty;
 
     /// <summary>Observable list of slide ViewModels for the thumbnail panel.</summary>
     public ObservableCollection<SlideViewModel> Slides { get; } = new();
@@ -41,31 +52,42 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Raised to request the view to re-render the canvas.</summary>
     public event Action? CanvasRefreshRequested;
 
-    /// <summary>Raised to request the view to update the status bar.</summary>
-    public event Action? StatusUpdateRequested;
-
-    /// <summary>Raised to request the view to open the slideshow window.</summary>
-    public event Action? SlideshowRequested;
+    /// <summary>Raised to request the view to open the slideshow window at the given 0-based slide index.</summary>
+    public event Action<int>? SlideshowRequested;
 
     // ── Constructor ──────────────────────────────────────────────────
 
     /// <summary>Creates the view model with the real file and dialog services.</summary>
-    public MainViewModel() : this(new PptxService(), new DialogService()) { }
+    public MainViewModel(ISettingsService settings, IThemeService theme)
+        : this(new PptxService(), new DialogService(), settings, theme, new WpfClipboardService()) { }
 
     /// <summary>Creates the view model with the given services (used by tests to simulate the user).</summary>
     /// <param name="pptxService">Reads and writes .pptx files.</param>
     /// <param name="dialogService">Shows file dialogs and message boxes.</param>
-    public MainViewModel(IPptxService pptxService, IDialogService dialogService)
+    /// <param name="settings">Preferences store; defaults to in-memory settings.</param>
+    /// <param name="theme">Theme applier; defaults to one that only records the choice.</param>
+    /// <param name="clipboard">Clipboard; defaults to a private in-memory clipboard.</param>
+    public MainViewModel(IPptxService pptxService, IDialogService dialogService,
+                         ISettingsService? settings = null, IThemeService? theme = null,
+                         IClipboardService? clipboard = null)
     {
         _pptxService = pptxService;
         _dialogService = dialogService;
+        _settings = settings ?? new SettingsService(null);
+        _theme = theme ?? new NullThemeService();
+        _clipboard = clipboard ?? new InMemoryClipboardService();
+        _themeMode = _settings.Settings.Theme;
         _localization.LanguageChanged += OnLanguageChanged;
+        Slides.CollectionChanged += (_, _) => OnPropertyChanged(nameof(SlideStatusText));
+        RecentFiles = new ObservableCollection<string>(_settings.Settings.RecentFiles);
+        InitializeOptions();
+        RegisterPaletteCommands();
         New();
     }
 
     // ── File commands ────────────────────────────────────────────────
 
-    /// <summary>Create a new presentation with one blank slide.</summary>
+    /// <summary>Create a new presentation with one Title Slide.</summary>
     [RelayCommand]
     private void New()
     {
@@ -76,13 +98,12 @@ public partial class MainViewModel : ObservableObject
         Slides.Clear();
         SelectedElement = null;
 
-        AddSlideInternal(null); // always start with one blank slide
+        AddSlideInternal(LayoutFactory.Title); // like PowerPoint: one Title Slide
 
         IsDirty = false;
-        StatusUpdateRequested?.Invoke();
     }
 
-    /// <summary>Open an existing .pptx file.</summary>
+    /// <summary>Ask for a .pptx file and open it.</summary>
     [RelayCommand]
     private void Open()
     {
@@ -90,7 +111,20 @@ public partial class MainViewModel : ObservableObject
 
         var path = _dialogService.ShowOpenDialog();
         if (path == null) return;
+        OpenFile(path);
+    }
 
+    /// <summary>Open a presentation from the Recent list.</summary>
+    [RelayCommand]
+    private void OpenRecent(string? path)
+    {
+        if (path is null || (IsDirty && !ConfirmDiscardChanges())) return;
+        OpenFile(path);
+    }
+
+    /// <summary>Load <paramref name="path"/>, replacing the current deck; shows an error on failure.</summary>
+    private void OpenFile(string path)
+    {
         try
         {
             var (model, skipped) = _pptxService.Open(path);
@@ -109,11 +143,11 @@ public partial class MainViewModel : ObservableObject
             CurrentSlide = Slides.FirstOrDefault();
             IsDirty = false;
 
+            AddRecent(path);
             if (skipped > 0)
                 _dialogService.ShowInfo("Msg_SkippedElements");
 
             CanvasRefreshRequested?.Invoke();
-            StatusUpdateRequested?.Invoke();
         }
         catch (Exception ex)
         {
@@ -150,8 +184,9 @@ public partial class MainViewModel : ObservableObject
             _pptxService.Save(Presentation, path);
             Presentation.FilePath = path;
             IsDirty = false;
+            OnPropertyChanged(nameof(WindowTitle));
+            AddRecent(path);
             _dialogService.ShowInfo("Msg_SavedOk");
-            StatusUpdateRequested?.Invoke();
         }
         catch (Exception ex)
         {
@@ -168,7 +203,6 @@ public partial class MainViewModel : ObservableObject
         PushUndoSnapshot();
         AddSlideInternal(layoutKey);
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Internal helper to add a slide without pushing an undo snapshot.</summary>
@@ -220,7 +254,6 @@ public partial class MainViewModel : ObservableObject
         IsDirty = true;
 
         CanvasRefreshRequested?.Invoke();
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Duplicate the current slide.</summary>
@@ -230,30 +263,7 @@ public partial class MainViewModel : ObservableObject
         if (CurrentSlide == null) return;
 
         PushUndoSnapshot();
-        var srcModel = CurrentSlide.Model;
-        var newModel = new SlideModel { Transition = srcModel.Transition };
-
-        foreach (var el in srcModel.Elements)
-        {
-            switch (el)
-            {
-                case TextElement t:
-                    newModel.Elements.Add(new TextElement
-                    {
-                        X = t.X, Y = t.Y, Width = t.Width, Height = t.Height,
-                        Text = t.Text, FontSize = t.FontSize,
-                        Bold = t.Bold, Italic = t.Italic, ColorHex = t.ColorHex
-                    });
-                    break;
-                case ImageElement img:
-                    newModel.Elements.Add(new ImageElement
-                    {
-                        X = img.X, Y = img.Y, Width = img.Width, Height = img.Height,
-                        Data = (byte[])img.Data.Clone(), Extension = img.Extension
-                    });
-                    break;
-            }
-        }
+        var newModel = CloneSlide(CurrentSlide.Model);
 
         var idx = Slides.IndexOf(CurrentSlide) + 1;
         Presentation.Slides.Insert(idx, newModel);
@@ -265,7 +275,6 @@ public partial class MainViewModel : ObservableObject
         IsDirty = true;
 
         CanvasRefreshRequested?.Invoke();
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Move the current slide up (earlier) in the list.</summary>
@@ -282,7 +291,6 @@ public partial class MainViewModel : ObservableObject
             (Presentation.Slides[idx - 1], Presentation.Slides[idx]);
         RenumberSlides();
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Move the current slide down (later) in the list.</summary>
@@ -299,7 +307,6 @@ public partial class MainViewModel : ObservableObject
             (Presentation.Slides[idx + 1], Presentation.Slides[idx]);
         RenumberSlides();
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 
     // ── Element commands ─────────────────────────────────────────────
@@ -315,7 +322,7 @@ public partial class MainViewModel : ObservableObject
         {
             X = 100, Y = 100, Width = 300, Height = 60,
             Text = LocalizationService.Instance.Get("Str_ClickToAddText"),
-            FontSize = 24
+            FontSize = DefaultTextBoxFontSize
         };
         var vm = CurrentSlide.AddElement(textEl);
         SelectedElement = vm;
@@ -332,106 +339,27 @@ public partial class MainViewModel : ObservableObject
         var path = _dialogService.ShowImageDialog();
         if (path == null) return;
 
+        byte[] data;
         try
         {
-            var data = File.ReadAllBytes(path);
-            var ext = Path.GetExtension(path).TrimStart('.').ToLowerInvariant();
-            if (ext == "jpeg") ext = "jpg";
-
-            // Determine display size: fit within 400 × 300 keeping aspect ratio
-            double maxW = 400, maxH = 300;
-            using var ms = new MemoryStream(data);
-            var bmp = new System.Windows.Media.Imaging.BitmapImage();
-            bmp.BeginInit();
-            bmp.StreamSource = ms;
-            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-            bmp.EndInit();
-            bmp.Freeze();
-
-            double w = bmp.PixelWidth;
-            double h = bmp.PixelHeight;
-            double scale = Math.Min(maxW / w, maxH / h);
-            if (scale > 1) scale = 1; // don't upscale
-            w *= scale;
-            h *= scale;
-
-            PushUndoSnapshot();
-            var imgEl = new ImageElement
-            {
-                X = 100, Y = 100, Width = w, Height = h,
-                Data = data, Extension = ext
-            };
-            var vm = CurrentSlide.AddElement(imgEl);
-            SelectedElement = vm;
-            IsDirty = true;
-            CanvasRefreshRequested?.Invoke();
+            data = File.ReadAllBytes(path);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _dialogService.ShowError("Msg_OpenFailed", ex.Message);
+            return;
         }
-    }
 
-    /// <summary>Delete the currently selected element.</summary>
-    [RelayCommand]
-    private void DeleteElement()
-    {
-        if (CurrentSlide == null || SelectedElement == null) return;
-        PushUndoSnapshot();
-        CurrentSlide.RemoveElement(SelectedElement);
-        SelectedElement = null;
-        IsDirty = true;
-        CanvasRefreshRequested?.Invoke();
-    }
-
-    // ── Format commands ──────────────────────────────────────────────
-
-    /// <summary>Toggle bold on the selected text element.</summary>
-    [RelayCommand]
-    private void ToggleBold()
-    {
-        if (SelectedElement is { IsText: true })
+        var ext = Path.GetExtension(path).TrimStart('.').ToLowerInvariant();
+        if (ext == "jpeg") ext = "jpg";
+        if (CreateImageElement(data, ext) is not { } image)
         {
-            PushUndoSnapshot();
-            SelectedElement.Bold = !SelectedElement.Bold;
-            IsDirty = true;
-            CanvasRefreshRequested?.Invoke();
+            _dialogService.ShowError("Msg_OpenFailed");
+            return;
         }
-    }
 
-    /// <summary>Toggle italic on the selected text element.</summary>
-    [RelayCommand]
-    private void ToggleItalic()
-    {
-        if (SelectedElement is { IsText: true })
-        {
-            PushUndoSnapshot();
-            SelectedElement.Italic = !SelectedElement.Italic;
-            IsDirty = true;
-            CanvasRefreshRequested?.Invoke();
-        }
-    }
-
-    /// <summary>Set the selected text element's font size (6–200 pt); other values are ignored.</summary>
-    [RelayCommand]
-    private void SetFontSize(double size)
-    {
-        if (SelectedElement is not { IsText: true } sel) return;
-        if (size < MinFontSize || size > MaxFontSize || Math.Abs(sel.FontSize - size) < 0.01) return;
         PushUndoSnapshot();
-        sel.FontSize = size;
-        IsDirty = true;
-        CanvasRefreshRequested?.Invoke();
-    }
-
-    /// <summary>Set the selected text element's colour from a six-digit RRGGBB hex string.</summary>
-    [RelayCommand]
-    private void SetColor(string? hex)
-    {
-        if (SelectedElement is not { IsText: true } sel || hex is null) return;
-        if (hex.Equals(sel.ColorHex, StringComparison.OrdinalIgnoreCase)) return;
-        PushUndoSnapshot();
-        sel.ColorHex = hex.ToUpperInvariant();
+        SelectedElement = CurrentSlide.AddElement(image);
         IsDirty = true;
         CanvasRefreshRequested?.Invoke();
     }
@@ -444,23 +372,26 @@ public partial class MainViewModel : ObservableObject
         PushUndoSnapshot();
         CurrentSlide.Transition = transition;
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
+        OnPropertyChanged(nameof(CurrentTransition));
     }
 
-    /// <summary>Smallest font size accepted by <see cref="SetFontSizeCommand"/>.</summary>
-    public const double MinFontSize = 6;
-
-    /// <summary>Largest font size accepted by <see cref="SetFontSizeCommand"/>.</summary>
-    public const double MaxFontSize = 200;
 
     // ── Slideshow ─────────────────────────────────────────────────────
 
-    /// <summary>Start slideshow mode from the current slide.</summary>
+    /// <summary>Start the slideshow from the first slide (F5).</summary>
     [RelayCommand]
     private void StartSlideshow()
     {
         if (Slides.Count == 0) return;
-        SlideshowRequested?.Invoke();
+        SlideshowRequested?.Invoke(0);
+    }
+
+    /// <summary>Start the slideshow from the current slide (Shift+F5).</summary>
+    [RelayCommand]
+    private void StartSlideshowFromCurrent()
+    {
+        if (Slides.Count == 0) return;
+        SlideshowRequested?.Invoke(CurrentSlide is null ? 0 : Math.Max(0, Slides.IndexOf(CurrentSlide)));
     }
 
     // ── Undo / Redo ──────────────────────────────────────────────────
@@ -520,15 +451,16 @@ public partial class MainViewModel : ObservableObject
         {
             var model = JsonSerializer.Deserialize<PresentationModel>(snapshot, _jsonOptions);
             if (model == null) return;
+            var keepIndex = CurrentSlide is null ? 0 : Math.Max(0, Slides.IndexOf(CurrentSlide));
+            model.FilePath = Presentation.FilePath;
             Presentation = model;
             Slides.Clear();
             SelectedElement = null;
             for (int i = 0; i < model.Slides.Count; i++)
                 Slides.Add(new SlideViewModel(model.Slides[i], i + 1));
-            CurrentSlide = Slides.FirstOrDefault();
+            CurrentSlide = Slides.ElementAtOrDefault(Math.Min(keepIndex, Slides.Count - 1));
             IsDirty = true;
             CanvasRefreshRequested?.Invoke();
-            StatusUpdateRequested?.Invoke();
         }
         catch { /* restore failures are non-critical */ }
     }
@@ -563,10 +495,26 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CurrentLanguage));
         OnPropertyChanged(nameof(IsEnglish));
         OnPropertyChanged(nameof(IsKannada));
-        StatusUpdateRequested?.Invoke();
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(SlideStatusText));
+        OnPropertyChanged(nameof(LanguageStatusText));
+        RefreshOptionLabels();
+        Palette.Refresh();
     }
 
     // ── Helpers ──────────────────────────────────────────────────────
+
+    /// <summary>Deep copy of a slide (all elements, formatting, notes, transition).</summary>
+    private static SlideModel CloneSlide(SlideModel source) =>
+        JsonSerializer.Deserialize<SlideModel>(JsonSerializer.SerializeToUtf8Bytes(source, _jsonOptions), _jsonOptions)!;
+
+    /// <summary>Mark the deck as changed and redraw the canvas (after an edit made elsewhere, e.g. Replace).</summary>
+    public void MarkChanged()
+    {
+        IsDirty = true;
+        CanvasRefreshRequested?.Invoke();
+        NotifyFormatState();
+    }
 
     /// <summary>Re-number all slides after reordering.</summary>
     private void RenumberSlides()

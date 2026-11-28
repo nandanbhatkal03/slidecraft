@@ -1,0 +1,48 @@
+<!-- View tab: Presentation Views, Show, Zoom work; Color/Grayscale and Window are unavailable. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.ViewTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      xmlns:vm="clr-namespace:slidecraft.ViewModels"
+                      Header="{DynamicResource Tab_View}" KeyTip="W"
+                      ReduceOrder="Window,ColorGrayscale,Window,ColorGrayscale,PresentationViews,Window,ColorGrayscale,Zoom,Zoom,Zoom,Show,Show,Show,PresentationViews,PresentationViews">
+    <Fluent:RibbonGroupBox x:Name="PresentationViews" Header="{DynamicResource Grp_PresentationViews}" h:RibbonIcon.Glyph="E8A1">
+        <Fluent:ToggleButton Header="{DynamicResource View_Normal}" h:RibbonIcon.Glyph="E8A1" SizeDefinition="Large,Middle,Small"
+                             IsChecked="{Binding IsNormalView, Mode=OneWay}" Command="{Binding SetViewCommand}"
+                             CommandParameter="{x:Static vm:EditorView.Normal}" ToolTip="{DynamicResource View_Normal}" KeyTip="L" />
+        <Fluent:ToggleButton Header="{DynamicResource View_SlideSorter}" h:RibbonIcon.Glyph="E8A9" SizeDefinition="Large,Middle,Small"
+                             IsChecked="{Binding IsSlideSorterView, Mode=OneWay}" Command="{Binding SetViewCommand}"
+                             CommandParameter="{x:Static vm:EditorView.SlideSorter}" ToolTip="{DynamicResource View_SlideSorter}" KeyTip="I" />
+        <Fluent:Button Header="{DynamicResource View_NotesPage}" h:RibbonIcon.Glyph="E70B" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource View_ReadingView}" h:RibbonIcon.Glyph="E736" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Show" Header="{DynamicResource Grp_Show}" h:RibbonIcon.Glyph="E80A">
+        <Fluent:CheckBox Header="{DynamicResource View_Ruler}" h:Unavailable.Is="True" />
+        <Fluent:CheckBox Header="{DynamicResource View_Gridlines}" IsChecked="{Binding IsGridVisible}" ToolTip="{DynamicResource View_Gridlines}" />
+        <Fluent:CheckBox Header="{DynamicResource View_Guides}" h:Unavailable.Is="True" />
+        <Fluent:ToggleButton Header="{DynamicResource Cmd_Notes}" h:RibbonIcon.Glyph="E70B" SizeDefinition="Large,Middle,Small"
+                             IsChecked="{Binding IsNotesPaneVisible}" ToolTip="{DynamicResource Cmd_Notes}" KeyTip="N" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Zoom" Header="{DynamicResource Grp_Zoom}" h:RibbonIcon.Glyph="E71E">
+        <Fluent:Button Header="{DynamicResource Cmd_Zoom}" h:RibbonIcon.Glyph="E71E" Command="{Binding ShowZoomDialogCommand}"
+                       ToolTip="{DynamicResource Cmd_Zoom}" SizeDefinition="Large,Middle,Small" KeyTip="Q" />
+        <Fluent:Button Header="{DynamicResource View_FitToWindow}" h:RibbonIcon.Glyph="E9A6" Command="{Binding FitToWindowCommand}"
+                       ToolTip="{DynamicResource View_FitToWindow}" SizeDefinition="Large,Middle,Small" KeyTip="W" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="ColorGrayscale" Header="{DynamicResource Grp_ColorGrayscale}" h:RibbonIcon.Glyph="E790">
+        <Fluent:Button Header="{DynamicResource View_Color}" h:RibbonIcon.Glyph="E790" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource View_Grayscale}" h:RibbonIcon.Glyph="E793" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource View_BlackWhite}" h:RibbonIcon.Glyph="E706" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Window" Header="{DynamicResource Grp_Window}" h:RibbonIcon.Glyph="E8A0">
+        <Fluent:Button Header="{DynamicResource View_NewWindow}" h:RibbonIcon.Glyph="E8A0" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource View_ArrangeAll}" h:RibbonIcon.Glyph="ECA5" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource View_Cascade}" h:RibbonIcon.Glyph="E81E" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource View_SwitchWindows}" h:RibbonIcon.Glyph="E8AB" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

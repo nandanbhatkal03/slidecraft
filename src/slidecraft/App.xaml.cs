@@ -1,23 +1,30 @@
 using System.Windows;
 using slidecraft.Services;
+using slidecraft.ViewModels;
+using slidecraft.Views;
 
 namespace slidecraft;
 
 /// <summary>
-/// Application entry point. Loads the persisted language preference
-/// on startup so the UI appears in the user's chosen language.
+/// Application entry point. Restores the saved language and theme, then
+/// creates the main window with its view model.
 /// </summary>
 public partial class App : Application
 {
-    /// <summary>
-    /// Called when the application starts. Restores the user's saved
-    /// language preference (defaults to English).
-    /// </summary>
+    /// <summary>Restore preferences and show the main window.</summary>
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        var savedLang = LocalizationService.Instance.LoadPersistedLanguage();
-        LocalizationService.Instance.SetLanguage(savedLang);
+        var localization = LocalizationService.Instance;
+        localization.SetLanguage(localization.LoadPersistedLanguage());
+
+        var settings = new SettingsService(SettingsService.DefaultFilePath);
+        var theme = new ThemeService();
+        theme.Apply(settings.Settings.Theme);
+
+        var window = new MainWindow(new MainViewModel(settings, theme));
+        MainWindow = window;
+        window.Show();
     }
 }

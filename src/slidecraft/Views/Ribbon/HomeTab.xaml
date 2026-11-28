@@ -1,0 +1,180 @@
+<!--
+  Home tab: Clipboard, Slides, Font, Paragraph, Drawing, Editing (PowerPoint order).
+  Controls for features this version does not implement are present but
+  disabled via h:Unavailable.Is="True" (tooltip "Not available in this version").
+-->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.HomeTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      xmlns:m="clr-namespace:slidecraft.Models"
+                      xmlns:vm="clr-namespace:slidecraft.ViewModels"
+                      Header="{DynamicResource Tab_Home}" KeyTip="H"
+                      ReduceOrder="Editing,Drawing,Slides,Clipboard,Editing,Drawing,Slides,Clipboard,Editing,Drawing,Paragraph,Paragraph,Paragraph,Slides,Clipboard,Font,Font,Font">
+
+    <!-- ── Clipboard ── -->
+    <Fluent:RibbonGroupBox x:Name="Clipboard" Header="{DynamicResource Grp_Clipboard}" h:RibbonIcon.Glyph="E77F">
+        <Fluent:SplitButton Header="{DynamicResource Cmd_Paste}" h:RibbonIcon.Glyph="E77F" KeyTip="V"
+                            Command="{Binding PasteCommand}" ToolTip="{DynamicResource Cmd_Paste}" SizeDefinition="Large,Middle,Middle">
+            <Fluent:MenuItem Header="{DynamicResource Cmd_Paste}" Command="{Binding PasteCommand}" h:RibbonIcon.Glyph="E77F" />
+        </Fluent:SplitButton>
+        <Fluent:Button Header="{DynamicResource Cmd_Cut}" h:RibbonIcon.Glyph="E8C6" Command="{Binding CutCommand}"
+                       ToolTip="{DynamicResource Cmd_Cut}" SizeDefinition="Middle,Small,Small" KeyTip="X" />
+        <Fluent:Button Header="{DynamicResource Cmd_Copy}" h:RibbonIcon.Glyph="E8C8" Command="{Binding CopyCommand}"
+                       ToolTip="{DynamicResource Cmd_Copy}" SizeDefinition="Middle,Small,Small" KeyTip="C" />
+        <Fluent:Button Header="{DynamicResource Cmd_FormatPainter}" h:RibbonIcon.Glyph="E771" h:Unavailable.Is="True"
+                       SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <!-- ── Slides ── -->
+    <Fluent:RibbonGroupBox x:Name="Slides" Header="{DynamicResource Grp_Slides}" h:RibbonIcon.Glyph="E8A5">
+        <Fluent:SplitButton Header="{DynamicResource Cmd_NewSlide}" h:RibbonIcon.Glyph="E8A5" KeyTip="I"
+                            Command="{Binding AddSlideCommand}" CommandParameter="TitleContent"
+                            ToolTip="{DynamicResource Cmd_NewSlide}" SizeDefinition="Large,Middle,Middle">
+            <Fluent:Gallery ItemsSource="{Binding LayoutOptions}" MaxItemsInRow="3" Selectable="False"
+                            ItemTemplate="{StaticResource OptionTileTemplate}">
+                <Fluent:Gallery.ItemContainerStyle>
+                    <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
+                        <Setter Property="Command" Value="{Binding DataContext.AddSlideCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
+                        <Setter Property="CommandParameter" Value="{Binding Value}" />
+                    </Style>
+                </Fluent:Gallery.ItemContainerStyle>
+            </Fluent:Gallery>
+        </Fluent:SplitButton>
+        <Fluent:DropDownButton Header="{DynamicResource Lbl_Layout}" h:RibbonIcon.Glyph="ECA5" SizeDefinition="Middle,Small,Small"
+                               ToolTip="{DynamicResource Lbl_Layout}" KeyTip="L">
+            <Fluent:Gallery ItemsSource="{Binding LayoutOptions}" MaxItemsInRow="3" Selectable="False"
+                            ItemTemplate="{StaticResource OptionTileTemplate}">
+                <Fluent:Gallery.ItemContainerStyle>
+                    <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
+                        <Setter Property="Command" Value="{Binding DataContext.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
+                        <Setter Property="CommandParameter" Value="{Binding Value}" />
+                    </Style>
+                </Fluent:Gallery.ItemContainerStyle>
+            </Fluent:Gallery>
+        </Fluent:DropDownButton>
+        <Fluent:Button Header="{DynamicResource Cmd_Reset}" h:RibbonIcon.Glyph="E72C" Command="{Binding ResetLayoutCommand}"
+                       ToolTip="{DynamicResource Cmd_Reset}" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Cmd_Section}" h:RibbonIcon.Glyph="E8A9" h:Unavailable.Is="True"
+                       SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <!-- ── Font: two rows as in PowerPoint ── -->
+    <Fluent:RibbonGroupBox x:Name="Font" Header="{DynamicResource Grp_Font}" h:RibbonIcon.Glyph="E8D2">
+        <StackPanel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <Fluent:ComboBox Width="150" IsEditable="True" IsTextSearchEnabled="True"
+                                 ItemsSource="{x:Static vm:MainViewModel.FontFamilies}"
+                                 SelectedItem="{Binding FontFamilyText, Mode=OneWayToSource}"
+                                 Text="{Binding FontFamilyText, UpdateSourceTrigger=LostFocus}"
+                                 IsEnabled="{Binding HasTextSelection}" ToolTip="{DynamicResource Fmt_FontName}"
+                                 AutomationProperties.Name="{DynamicResource Fmt_FontName}" />
+                <Fluent:ComboBox Width="64" IsEditable="True" Margin="4,0,0,0" ItemsSource="{Binding FontSizeChoices}"
+                                 SelectedItem="{Binding FontSizeText, Mode=OneWayToSource}"
+                                 Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}"
+                                 IsEnabled="{Binding HasTextSelection}" ToolTip="{DynamicResource Fmt_FontSize}"
+                                 AutomationProperties.Name="{DynamicResource Fmt_FontSize}" />
+                <Fluent:Button Header="{DynamicResource Fmt_IncreaseFontSize}" h:RibbonIcon.Glyph="E8E8" SizeDefinition="Small,Small,Small"
+                               Command="{Binding IncreaseFontSizeCommand}" ToolTip="{DynamicResource Fmt_IncreaseFontSize}" />
+                <Fluent:Button Header="{DynamicResource Fmt_DecreaseFontSize}" h:RibbonIcon.Glyph="E8E7" SizeDefinition="Small,Small,Small"
+                               Command="{Binding DecreaseFontSizeCommand}" ToolTip="{DynamicResource Fmt_DecreaseFontSize}" />
+                <Fluent:Button Header="{DynamicResource Fmt_ClearFormatting}" h:RibbonIcon.Glyph="E894" SizeDefinition="Small,Small,Small"
+                               Command="{Binding ClearFormattingCommand}" ToolTip="{DynamicResource Fmt_ClearFormatting}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <Fluent:ToggleButton Header="{DynamicResource Fmt_Bold}" h:RibbonIcon.Glyph="E8DD" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding SelectedElement.Bold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}"
+                                     ToolTip="{DynamicResource Fmt_Bold}" />
+                <Fluent:ToggleButton Header="{DynamicResource Fmt_Italic}" h:RibbonIcon.Glyph="E8DB" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding SelectedElement.Italic, Mode=OneWay}" Command="{Binding ToggleItalicCommand}"
+                                     ToolTip="{DynamicResource Fmt_Italic}" />
+                <Fluent:ToggleButton Header="{DynamicResource Fmt_Underline}" h:RibbonIcon.Glyph="E8DC" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding SelectedElement.Underline, Mode=OneWay}" Command="{Binding ToggleUnderlineCommand}"
+                                     ToolTip="{DynamicResource Fmt_Underline}" />
+                <Fluent:ToggleButton Header="{DynamicResource Fmt_Strikethrough}" h:RibbonIcon.Glyph="EDE0" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding SelectedElement.Strikethrough, Mode=OneWay}" Command="{Binding ToggleStrikethroughCommand}"
+                                     ToolTip="{DynamicResource Fmt_Strikethrough}" />
+                <Fluent:Button Header="{DynamicResource Fmt_CharacterSpacing}" h:RibbonIcon.Glyph="E8C1" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Fmt_ChangeCase}" h:RibbonIcon.Glyph="E8D2" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Fmt_Highlight}" h:RibbonIcon.Glyph="E7E6" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:SplitButton Header="{DynamicResource Fmt_Color}" h:RibbonIcon.Glyph="E8D3" SizeDefinition="Small,Small,Small"
+                                    Command="{Binding ApplyFontColorCommand}" ToolTip="{DynamicResource Fmt_Color}">
+                    <Fluent:Gallery ItemsSource="{Binding ColorPalette}" MaxItemsInRow="1" Selectable="False"
+                                    ItemTemplate="{StaticResource ColorSwatchTemplate}">
+                        <Fluent:Gallery.ItemContainerStyle>
+                            <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
+                                <Setter Property="Command" Value="{Binding DataContext.SetColorCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
+                                <Setter Property="CommandParameter" Value="{Binding Value}" />
+                            </Style>
+                        </Fluent:Gallery.ItemContainerStyle>
+                    </Fluent:Gallery>
+                </Fluent:SplitButton>
+            </StackPanel>
+        </StackPanel>
+    </Fluent:RibbonGroupBox>
+
+    <!-- ── Paragraph: two rows ── -->
+    <Fluent:RibbonGroupBox x:Name="Paragraph" Header="{DynamicResource Grp_Paragraph}" h:RibbonIcon.Glyph="E8E4">
+        <StackPanel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <Fluent:Button Header="{DynamicResource Para_Bullets}" h:RibbonIcon.Glyph="E8FD" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_Numbering}" h:RibbonIcon.Glyph="E9D5" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_DecreaseIndent}" h:RibbonIcon.Glyph="E290" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_IncreaseIndent}" h:RibbonIcon.Glyph="E291" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_LineSpacing}" h:RibbonIcon.Glyph="E73F" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_TextDirection}" h:RibbonIcon.Glyph="E8AB" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_AlignText}" h:RibbonIcon.Glyph="E8E3" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+                <Fluent:Button Header="{DynamicResource Para_ConvertToSmartArt}" h:RibbonIcon.Glyph="E9F9" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <Fluent:ToggleButton Header="{DynamicResource Para_AlignLeft}" h:RibbonIcon.Glyph="E8E4" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding IsAlignLeft, Mode=OneWay}" Command="{Binding SetAlignmentCommand}"
+                                     CommandParameter="{x:Static m:TextAlign.Left}" ToolTip="{DynamicResource Para_AlignLeft}" />
+                <Fluent:ToggleButton Header="{DynamicResource Para_Center}" h:RibbonIcon.Glyph="E8E3" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding IsAlignCenter, Mode=OneWay}" Command="{Binding SetAlignmentCommand}"
+                                     CommandParameter="{x:Static m:TextAlign.Center}" ToolTip="{DynamicResource Para_Center}" />
+                <Fluent:ToggleButton Header="{DynamicResource Para_AlignRight}" h:RibbonIcon.Glyph="E8E2" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding IsAlignRight, Mode=OneWay}" Command="{Binding SetAlignmentCommand}"
+                                     CommandParameter="{x:Static m:TextAlign.Right}" ToolTip="{DynamicResource Para_AlignRight}" />
+                <Fluent:ToggleButton Header="{DynamicResource Para_Justify}" h:RibbonIcon.Glyph="E94E" SizeDefinition="Small,Small,Small"
+                                     IsChecked="{Binding IsAlignJustify, Mode=OneWay}" Command="{Binding SetAlignmentCommand}"
+                                     CommandParameter="{x:Static m:TextAlign.Justify}" ToolTip="{DynamicResource Para_Justify}" />
+                <Fluent:Button Header="{DynamicResource Para_Columns}" h:RibbonIcon.Glyph="E89A" SizeDefinition="Small,Small,Small" h:Unavailable.Is="True" />
+            </StackPanel>
+        </StackPanel>
+    </Fluent:RibbonGroupBox>
+
+    <!-- ── Drawing ── -->
+    <Fluent:RibbonGroupBox x:Name="Drawing" Header="{DynamicResource Grp_Drawing}" h:RibbonIcon.Glyph="F158">
+        <Fluent:Button Header="{DynamicResource Draw_Shapes}" h:RibbonIcon.Glyph="F158" h:Unavailable.Is="True"
+                       SizeDefinition="Large,Middle,Small" />
+        <Fluent:DropDownButton Header="{DynamicResource Draw_Arrange}" h:RibbonIcon.Glyph="E81E" SizeDefinition="Large,Middle,Small"
+                               ToolTip="{DynamicResource Draw_Arrange}" KeyTip="G">
+            <Fluent:MenuItem Header="{DynamicResource Arr_BringToFront}" Command="{Binding BringToFrontCommand}" />
+            <Fluent:MenuItem Header="{DynamicResource Arr_SendToBack}" Command="{Binding SendToBackCommand}" />
+            <Fluent:MenuItem Header="{DynamicResource Arr_BringForward}" Command="{Binding BringForwardCommand}" />
+            <Fluent:MenuItem Header="{DynamicResource Arr_SendBackward}" Command="{Binding SendBackwardCommand}" />
+        </Fluent:DropDownButton>
+        <Fluent:Button Header="{DynamicResource Draw_QuickStyles}" h:RibbonIcon.Glyph="F4A5" h:Unavailable.Is="True"
+                       SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Draw_ShapeFill}" h:RibbonIcon.Glyph="E790" h:Unavailable.Is="True"
+                       SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Draw_ShapeOutline}" h:RibbonIcon.Glyph="E70F" h:Unavailable.Is="True"
+                       SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Draw_ShapeEffects}" h:RibbonIcon.Glyph="E706" h:Unavailable.Is="True"
+                       SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <!-- ── Editing ── -->
+    <Fluent:RibbonGroupBox x:Name="Editing" Header="{DynamicResource Grp_Editing}" h:RibbonIcon.Glyph="E721">
+        <Fluent:Button Header="{DynamicResource Cmd_Find}" h:RibbonIcon.Glyph="E721" Command="{Binding ShowFindCommand}"
+                       ToolTip="{DynamicResource Cmd_Find}" SizeDefinition="Middle,Small,Small" KeyTip="FD" />
+        <Fluent:Button Header="{DynamicResource Cmd_Replace}" h:RibbonIcon.Glyph="E8AB" Command="{Binding ShowReplaceCommand}"
+                       ToolTip="{DynamicResource Cmd_Replace}" SizeDefinition="Middle,Small,Small" KeyTip="R" />
+        <Fluent:DropDownButton Header="{DynamicResource Cmd_Select}" h:RibbonIcon.Glyph="E8B3" SizeDefinition="Middle,Small,Small"
+                               ToolTip="{DynamicResource Cmd_Select}" KeyTip="SL">
+            <Fluent:MenuItem Header="{DynamicResource Cmd_SelectAll}" Command="{Binding SelectAllCommand}" />
+        </Fluent:DropDownButton>
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

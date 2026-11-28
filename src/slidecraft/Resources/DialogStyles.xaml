@@ -1,0 +1,71 @@
+<!--
+  Styles for the app's own dialogs (Find/Replace, Zoom, Keyboard Shortcuts,
+  About) so they follow the light/dark theme via the App.Brush.* resources.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="DialogWindow" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource App.Brush.Pane}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="ShowInTaskbar" Value="False" />
+        <Setter Property="ResizeMode" Value="NoResize" />
+        <Setter Property="SizeToContent" Value="WidthAndHeight" />
+        <Setter Property="WindowStartupLocation" Value="CenterOwner" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    </Style>
+
+    <Style x:Key="DialogButton" TargetType="Button">
+        <Setter Property="MinWidth" Value="96" />
+        <Setter Property="Padding" Value="14,5" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="Background" Value="{DynamicResource App.Brush.Notes}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.Brush.Border}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource App.Brush.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsDefault" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource App.Brush.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource App.Brush.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DialogTextBox" TargetType="TextBox">
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="MinWidth" Value="240" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="Background" Value="{DynamicResource App.Brush.Notes}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.Brush.Border}" />
+    </Style>
+
+    <Style x:Key="DialogCheck" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="Margin" Value="0,4" />
+    </Style>
+
+    <Style x:Key="DialogRadio" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="Margin" Value="0,3" />
+    </Style>
+</ResourceDictionary>

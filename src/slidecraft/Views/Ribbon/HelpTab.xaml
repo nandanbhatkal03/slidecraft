@@ -1,0 +1,15 @@
+<!-- Help tab: Help (unavailable), Keyboard Shortcuts and About. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.HelpTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_Help}" KeyTip="Y2">
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Help}" h:RibbonIcon.Glyph="E9CE">
+        <Fluent:Button Header="{DynamicResource Help_Help}" h:RibbonIcon.Glyph="E9CE" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Help_KeyboardShortcuts}" h:RibbonIcon.Glyph="E765"
+                       Command="{Binding ShowKeyboardShortcutsCommand}" ToolTip="{DynamicResource Help_KeyboardShortcuts}" KeyTip="K" />
+        <Fluent:Button Header="{DynamicResource Help_About}" h:RibbonIcon.Glyph="E946"
+                       Command="{Binding ShowAboutCommand}" ToolTip="{DynamicResource Help_About}" KeyTip="A" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

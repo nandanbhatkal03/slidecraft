@@ -1,0 +1,43 @@
+<Window x:Class="slidecraft.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:slidecraft.ViewModels"
+        Style="{StaticResource DialogWindow}"
+        Title="{DynamicResource Help_About}">
+    <StackPanel Margin="20,16" MaxWidth="560">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="&#xE786;" FontFamily="{StaticResource IconFont}" FontSize="36"
+                       Foreground="{DynamicResource App.Brush.Accent}" VerticalAlignment="Center" Margin="0,0,14,0" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource AppTitle}" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock>
+                    <Run Text="{DynamicResource About_Version}" /><Run Text=" " /><Run Text="{x:Static vm:HelpContent.AppVersion}" />
+                </TextBlock>
+            </StackPanel>
+        </StackPanel>
+        <TextBlock Text="{DynamicResource About_Description}" TextWrapping="Wrap" Margin="0,0,0,14" />
+        <TextBlock Text="{DynamicResource About_Libraries}" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <ItemsControl ItemsSource="{x:Static vm:HelpContent.Libraries}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="60" />
+                            <ColumnDefinition Width="50" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{Binding Version}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Licence}" />
+                        <TextBlock Grid.Column="3" Text="{Binding Purpose}" TextWrapping="Wrap" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{DynamicResource About_Icons}" TextWrapping="Wrap" Margin="0,12,0,0"
+                   Foreground="{DynamicResource App.Brush.PaneSubtle}" />
+        <Button HorizontalAlignment="Right" Style="{StaticResource DialogButton}" Margin="0,16,0,0"
+                Content="{DynamicResource Dlg_OK}" IsCancel="True" IsDefault="True" />
+    </StackPanel>
+</Window>

@@ -48,6 +48,9 @@ public sealed class LocalizationTests : IDisposable
             .ToDictionary(e => (string)e.Attribute(XamlNs + "Key")!, e => e.Value);
     }
 
+    /// <summary>All keys defined in a string file (used by other test classes).</summary>
+    internal static HashSet<string> LoadKeys(string code) => LoadStrings(code).Keys.ToHashSet();
+
     // ── Dictionary parity ────────────────────────────────────────────
 
     /// <summary>Every English key exists in Kannada and vice versa.</summary>

@@ -10,8 +10,10 @@ namespace slidecraft.Services;
 
 /// <summary>
 /// Exports a <see cref="PresentationModel"/> to a .pptx file using the
-/// Open XML SDK. Each save generates a blank package (theme, slide master,
-/// slide layout) in code and appends the slides to it.
+/// Open XML SDK. Each save generates a blank package (<see cref="PptxTemplate"/>)
+/// and appends the slides: text (<see cref="PptxTextWriter"/>), pictures,
+/// transitions and speaker notes (<see cref="PptxNotes"/>). Empty layout
+/// placeholders are not written.
 /// </summary>
 public sealed class PptxExportService
 {
@@ -39,10 +41,11 @@ public sealed class PptxExportService
     /// <summary>Create a fresh package at <paramref name="path"/> and write every slide of <paramref name="model"/>.</summary>
     private static void WriteDeck(PresentationModel model, string path)
     {
-        CreateTemplate(path);
+        PptxTemplate.Create(path);
         using var doc = PresentationDocument.Open(path, true);
         var presPart = doc.PresentationPart!;
         var layout = presPart.SlideMasterParts.First().SlideLayoutParts.First();
+        var notesMaster = presPart.NotesMasterPart!;
 
         var presentation = presPart.Presentation
             ?? throw new InvalidOperationException("Template has no Presentation element.");
@@ -59,8 +62,10 @@ public sealed class PptxExportService
             {
                 switch (el)
                 {
+                    case TextElement { IsPlaceholder: true, Text: "" }:
+                        break; // empty placeholders exist only in the editor
                     case TextElement t:
-                        tree.Append(BuildTextBox(t, id++));
+                        tree.Append(PptxTextWriter.BuildTextBox(t, id++, slide.Layout));
                         break;
                     case ImageElement i:
                         tree.Append(BuildPicture(slidePart, i, id++));
@@ -69,144 +74,10 @@ public sealed class PptxExportService
             }
             ApplyTransition(slidePart.Slide, slide.Transition);
             slidePart.Slide.Save();
+            if (!string.IsNullOrWhiteSpace(slide.Notes))
+                PptxNotes.Write(slidePart, notesMaster, slide.Notes);
         }
         presPart.Presentation.Save();
-    }
-
-    // ── Template generation ──────────────────────────────────────────
-
-    /// <summary>Create a minimal valid .pptx with theme, master and layout but no slides.</summary>
-    private static void CreateTemplate(string path)
-    {
-        using var doc = PresentationDocument.Create(path, PresentationDocumentType.Presentation);
-
-        // Presentation part
-        var presPart = doc.AddPresentationPart();
-        presPart.Presentation = new P.Presentation(
-            new P.SlideMasterIdList(),
-            new P.SlideIdList(),
-            new P.SlideSize { Cx = 12192000, Cy = 6858000, Type = P.SlideSizeValues.Custom },
-            new P.NotesSize { Cx = 6858000, Cy = 9144000 });
-
-        // Theme
-        var themePart = presPart.AddNewPart<ThemePart>();
-        themePart.Theme = CreateTheme();
-        themePart.Theme.Save();
-
-        // Slide master
-        var masterPart = presPart.AddNewPart<SlideMasterPart>();
-        masterPart.AddPart(themePart);
-
-        // Slide layout
-        var layoutPart = masterPart.AddNewPart<SlideLayoutPart>();
-        layoutPart.SlideLayout = new P.SlideLayout(
-            new P.CommonSlideData(new P.ShapeTree(
-                new P.NonVisualGroupShapeProperties(
-                    new P.NonVisualDrawingProperties { Id = 1U, Name = "" },
-                    new P.NonVisualGroupShapeDrawingProperties(),
-                    new P.ApplicationNonVisualDrawingProperties()),
-                new P.GroupShapeProperties(new D.TransformGroup()))),
-            new P.ColorMapOverride(new D.MasterColorMapping()))
-        { Type = P.SlideLayoutValues.Blank };
-        layoutPart.SlideLayout.Save();
-
-        // Link layout back to master
-        layoutPart.AddPart(masterPart);
-
-        // Slide master content
-        masterPart.SlideMaster = new P.SlideMaster(
-            new P.CommonSlideData(new P.ShapeTree(
-                new P.NonVisualGroupShapeProperties(
-                    new P.NonVisualDrawingProperties { Id = 1U, Name = "" },
-                    new P.NonVisualGroupShapeDrawingProperties(),
-                    new P.ApplicationNonVisualDrawingProperties()),
-                new P.GroupShapeProperties(new D.TransformGroup()))),
-            new P.ColorMap
-            {
-                Background1 = D.ColorSchemeIndexValues.Light1,
-                Text1 = D.ColorSchemeIndexValues.Dark1,
-                Background2 = D.ColorSchemeIndexValues.Light2,
-                Text2 = D.ColorSchemeIndexValues.Dark2,
-                Accent1 = D.ColorSchemeIndexValues.Accent1,
-                Accent2 = D.ColorSchemeIndexValues.Accent2,
-                Accent3 = D.ColorSchemeIndexValues.Accent3,
-                Accent4 = D.ColorSchemeIndexValues.Accent4,
-                Accent5 = D.ColorSchemeIndexValues.Accent5,
-                Accent6 = D.ColorSchemeIndexValues.Accent6,
-                Hyperlink = D.ColorSchemeIndexValues.Hyperlink,
-                FollowedHyperlink = D.ColorSchemeIndexValues.FollowedHyperlink
-            },
-            new P.SlideLayoutIdList(
-                new P.SlideLayoutId
-                {
-                    Id = 2147483649U,
-                    RelationshipId = masterPart.GetIdOfPart(layoutPart)
-                }));
-        masterPart.SlideMaster.Save();
-
-        // Register master in presentation
-        presPart.Presentation.SlideMasterIdList!.Append(
-            new P.SlideMasterId
-            {
-                Id = 2147483648U,
-                RelationshipId = presPart.GetIdOfPart(masterPart)
-            });
-
-        presPart.Presentation.Save();
-    }
-
-    /// <summary>Create a minimal Office-compatible theme.</summary>
-    private static D.Theme CreateTheme()
-    {
-        return new D.Theme(
-            new D.ThemeElements(
-                new D.ColorScheme(
-                    new D.Dark1Color(new D.SystemColor { Val = D.SystemColorValues.WindowText, LastColor = "000000" }),
-                    new D.Light1Color(new D.SystemColor { Val = D.SystemColorValues.Window, LastColor = "FFFFFF" }),
-                    new D.Dark2Color(new D.RgbColorModelHex { Val = "44546A" }),
-                    new D.Light2Color(new D.RgbColorModelHex { Val = "E7E6E6" }),
-                    new D.Accent1Color(new D.RgbColorModelHex { Val = "4472C4" }),
-                    new D.Accent2Color(new D.RgbColorModelHex { Val = "ED7D31" }),
-                    new D.Accent3Color(new D.RgbColorModelHex { Val = "A5A5A5" }),
-                    new D.Accent4Color(new D.RgbColorModelHex { Val = "FFC000" }),
-                    new D.Accent5Color(new D.RgbColorModelHex { Val = "5B9BD5" }),
-                    new D.Accent6Color(new D.RgbColorModelHex { Val = "70AD47" }),
-                    new D.Hyperlink(new D.RgbColorModelHex { Val = "0563C1" }),
-                    new D.FollowedHyperlinkColor(new D.RgbColorModelHex { Val = "954F72" })
-                )
-                { Name = "Office" },
-                new D.FontScheme(
-                    new D.MajorFont(
-                        new D.LatinFont { Typeface = "Calibri Light" },
-                        new D.EastAsianFont { Typeface = "" },
-                        new D.ComplexScriptFont { Typeface = "" }),
-                    new D.MinorFont(
-                        new D.LatinFont { Typeface = "Calibri" },
-                        new D.EastAsianFont { Typeface = "" },
-                        new D.ComplexScriptFont { Typeface = "" })
-                )
-                { Name = "Office" },
-                new D.FormatScheme(
-                    new D.FillStyleList(
-                        new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor }),
-                        new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor }),
-                        new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor })),
-                    new D.LineStyleList(
-                        new D.Outline(new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor })) { Width = 6350 },
-                        new D.Outline(new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor })) { Width = 12700 },
-                        new D.Outline(new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor })) { Width = 19050 }),
-                    new D.EffectStyleList(
-                        new D.EffectStyle(new D.EffectList()),
-                        new D.EffectStyle(new D.EffectList()),
-                        new D.EffectStyle(new D.EffectList())),
-                    new D.BackgroundFillStyleList(
-                        new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor }),
-                        new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor }),
-                        new D.SolidFill(new D.SchemeColor { Val = D.SchemeColorValues.PhColor }))
-                )
-                { Name = "Office" }
-            ))
-        { Name = "Office Theme" };
     }
 
     // ── Slide building ───────────────────────────────────────────────
@@ -232,38 +103,6 @@ public sealed class PptxExportService
         return slidePart;
     }
 
-    /// <summary>Build an Open XML text box shape from a <see cref="TextElement"/>.</summary>
-    private static P.Shape BuildTextBox(TextElement t, uint id)
-    {
-        // Split on newlines and emit one paragraph per line
-        var paragraphs = new List<D.Paragraph>();
-        var lines = t.Text.Split('\n');
-        foreach (var line in lines)
-        {
-            var paragraph = new D.Paragraph();
-            foreach (var segment in ScriptSegmenter.Split(line))
-                paragraph.Append(new D.Run(BuildRunProperties(t, segment.IsKannada), new D.Text(segment.Text)));
-            paragraphs.Add(paragraph);
-        }
-
-        var textBody = new P.TextBody(
-            new D.BodyProperties { Wrap = D.TextWrappingValues.Square },
-            new D.ListStyle());
-        foreach (var p in paragraphs) textBody.Append(p);
-
-        return new P.Shape(
-            new P.NonVisualShapeProperties(
-                new P.NonVisualDrawingProperties { Id = id, Name = $"TextBox {id}" },
-                new P.NonVisualShapeDrawingProperties { TextBox = true },
-                new P.ApplicationNonVisualDrawingProperties()),
-            new P.ShapeProperties(
-                new D.Transform2D(
-                    new D.Offset { X = Emu.ToEmu(t.X), Y = Emu.ToEmu(t.Y) },
-                    new D.Extents { Cx = Emu.ToEmu(t.Width), Cy = Emu.ToEmu(t.Height) }),
-                new D.PresetGeometry(new D.AdjustValueList()) { Preset = D.ShapeTypeValues.Rectangle }),
-            textBody);
-    }
-
     /// <summary>Language tag written on runs that contain Kannada script.</summary>
     public const string KannadaLanguageTag = "kn-IN";
 
@@ -272,27 +111,6 @@ public sealed class PptxExportService
 
     /// <summary>Complex-script font used for Kannada runs; ships with Windows 10/11.</summary>
     public const string KannadaFont = "Nirmala UI";
-
-    /// <summary>
-    /// Run formatting for one script segment. Kannada runs are tagged
-    /// <c>kn-IN</c> and given Nirmala UI as the complex-script font so
-    /// PowerPoint shapes and proofs them as Kannada (spec §9.3).
-    /// </summary>
-    private static D.RunProperties BuildRunProperties(TextElement t, bool isKannada)
-    {
-        var runProps = new D.RunProperties
-        {
-            Language = isKannada ? KannadaLanguageTag : DefaultLanguageTag,
-            FontSize = (int)(t.FontSize * 100),
-            Bold = t.Bold,
-            Italic = t.Italic
-        };
-        // Schema order: solidFill must precede cs.
-        runProps.Append(new D.SolidFill(new D.RgbColorModelHex { Val = t.ColorHex }));
-        if (isKannada)
-            runProps.Append(new D.ComplexScriptFont { Typeface = KannadaFont });
-        return runProps;
-    }
 
     /// <summary>Build an Open XML picture shape from an <see cref="ImageElement"/>.</summary>
     private static P.Picture BuildPicture(SlidePart slidePart, ImageElement img, uint id)

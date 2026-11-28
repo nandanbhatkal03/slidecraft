@@ -1,0 +1,30 @@
+<!-- Slide Show tab: From Beginning / From Current Slide work; Set Up and Monitors are unavailable. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.SlideShowTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_SlideShow}" KeyTip="S"
+                      ReduceOrder="SetUp,SetUp,Monitors,Monitors,SetUp,Monitors,StartSlideShow,StartSlideShow,StartSlideShow">
+    <Fluent:RibbonGroupBox x:Name="StartSlideShow" Header="{DynamicResource Grp_StartSlideShow}" h:RibbonIcon.Glyph="E786">
+        <Fluent:Button Header="{DynamicResource Cmd_FromBeginning}" h:RibbonIcon.Glyph="E786" Command="{Binding StartSlideshowCommand}"
+                       ToolTip="{DynamicResource Cmd_FromBeginning}" KeyTip="B" />
+        <Fluent:Button Header="{DynamicResource Cmd_FromCurrent}" h:RibbonIcon.Glyph="E768" Command="{Binding StartSlideshowFromCurrentCommand}"
+                       ToolTip="{DynamicResource Cmd_FromCurrent}" KeyTip="C" />
+        <Fluent:Button Header="{DynamicResource SS_PresentOnline}" h:RibbonIcon.Glyph="E774" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource SS_CustomShow}" h:RibbonIcon.Glyph="E8A9" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox x:Name="SetUp" Header="{DynamicResource Grp_SetUp}" h:RibbonIcon.Glyph="E713">
+        <Fluent:Button Header="{DynamicResource SS_SetUp}" h:RibbonIcon.Glyph="E713" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource SS_HideSlide}" h:RibbonIcon.Glyph="ED1A" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource SS_Rehearse}" h:RibbonIcon.Glyph="E916" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Rec_Record}" h:RibbonIcon.Glyph="E7C8" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:CheckBox Header="{DynamicResource SS_PlayNarrations}" h:Unavailable.Is="True" />
+        <Fluent:CheckBox Header="{DynamicResource SS_UseTimings}" h:Unavailable.Is="True" />
+        <Fluent:CheckBox Header="{DynamicResource SS_ShowMediaControls}" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox x:Name="Monitors" Header="{DynamicResource Grp_Monitors}" h:RibbonIcon.Glyph="E7F4">
+        <Fluent:Button Header="{DynamicResource SS_Monitor}" h:RibbonIcon.Glyph="E7F4" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:CheckBox Header="{DynamicResource SS_PresenterView}" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

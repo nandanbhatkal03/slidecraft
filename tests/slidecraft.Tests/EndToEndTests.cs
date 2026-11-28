@@ -55,9 +55,11 @@ public sealed class EndToEndTests : IDisposable
         var pngPath = TempFile("pixel.png");
         File.WriteAllBytes(pngPath, CreatePng(40, 30));
 
-        // Slide 1 — Title layout
-        _vm.ApplyLayoutCommand.Execute("Title");
-        _vm.SelectedElement = _vm.CurrentSlide!.Elements[0];
+        // Slide 1 — Title layout (a new deck already has one); type a title, leave the subtitle empty
+        Assert.Equal(LayoutFactory.Title, _vm.CurrentSlide!.Model.Layout);
+        var title = _vm.CurrentSlide.Elements.Single(e => e.PlaceholderType == PlaceholderType.Title);
+        title.Text = "Quarterly review";
+        _vm.SelectedElement = title;
         _vm.SetColorCommand.Execute("C00000");
         _vm.SetTransitionCommand.Execute(TransitionType.Fade);
 
@@ -79,6 +81,8 @@ public sealed class EndToEndTests : IDisposable
         _vm.SetTransitionCommand.Execute(TransitionType.Wipe);
 
         var expected = Clone(_vm.Presentation);
+        foreach (var s in expected.Slides) // empty placeholders exist only in the editor
+            s.Elements.RemoveAll(e => e is TextElement { IsPlaceholder: true, Text: "" });
         Assert.True(_vm.IsDirty);
 
         // Save via Save As
@@ -259,7 +263,7 @@ public sealed class EndToEndTests : IDisposable
 
         Assert.Null(ex);
         Assert.Equal(new[] { "Msg_OpenFailed" }, _dialogs.Errors);
-        Assert.Empty(_vm.CurrentSlide!.Elements);
+        Assert.DoesNotContain(_vm.CurrentSlide!.Elements, e => e.IsImage);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────

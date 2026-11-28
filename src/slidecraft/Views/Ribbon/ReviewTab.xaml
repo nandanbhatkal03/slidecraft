@@ -1,0 +1,23 @@
+<!-- Review tab: Proofing, Language, Comments, Compare — present for PowerPoint parity, all unavailable. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.ReviewTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_Review}" KeyTip="R">
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Proofing}" h:RibbonIcon.Glyph="E9D5">
+        <Fluent:Button Header="{DynamicResource Rev_Spelling}" h:RibbonIcon.Glyph="E9D5" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Rev_Thesaurus}" h:RibbonIcon.Glyph="E82D" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Language}" h:RibbonIcon.Glyph="E775">
+        <Fluent:Button Header="{DynamicResource Rev_Translate}" h:RibbonIcon.Glyph="E8C1" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Rev_Language}" h:RibbonIcon.Glyph="E775" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Comments}" h:RibbonIcon.Glyph="E90A">
+        <Fluent:Button Header="{DynamicResource Rev_NewComment}" h:RibbonIcon.Glyph="E90A" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Rev_ShowComments}" h:RibbonIcon.Glyph="E8BD" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Compare}" h:RibbonIcon.Glyph="E8A0">
+        <Fluent:Button Header="{DynamicResource Rev_Compare}" h:RibbonIcon.Glyph="E8A0" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

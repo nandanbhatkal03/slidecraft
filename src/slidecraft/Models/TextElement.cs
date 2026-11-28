@@ -20,4 +20,28 @@ public sealed class TextElement : SlideElement
 
     /// <summary>Text colour as a six-character hex string (RRGGBB).</summary>
     public string ColorHex { get; set; } = "000000";
+
+    /// <summary>Whether the text is underlined.</summary>
+    public bool Underline { get; set; }
+
+    /// <summary>Whether the text is struck through.</summary>
+    public bool Strikethrough { get; set; }
+
+    /// <summary>Latin font name. Kannada falls back to Nirmala UI.</summary>
+    public string FontFamily { get; set; } = DefaultBodyFont;
+
+    /// <summary>Horizontal paragraph alignment.</summary>
+    public TextAlign Alignment { get; set; } = TextAlign.Left;
+
+    /// <summary>Vertical position of the text inside the box.</summary>
+    public VerticalAnchor VerticalAnchor { get; set; } = VerticalAnchor.Top;
+
+    /// <summary>Default font for titles.</summary>
+    public const string DefaultHeadingFont = "Calibri Light";
+
+    /// <summary>Default size for text boxes that are not layout placeholders (PowerPoint's default, 18 pt).</summary>
+    public const double DefaultFontSize = 18;
+
+    /// <summary>Default font for body text.</summary>
+    public const string DefaultBodyFont = "Calibri";
 }

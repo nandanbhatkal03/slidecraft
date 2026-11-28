@@ -24,12 +24,18 @@ public partial class SlideViewModel : ObservableObject
 
     partial void OnTransitionChanged(TransitionType value) => Model.Transition = value;
 
+    /// <summary>Speaker notes, shown in the notes pane under the canvas.</summary>
+    [ObservableProperty] private string _notes = "";
+
+    partial void OnNotesChanged(string value) => Model.Notes = value;
+
     /// <summary>Creates a new <see cref="SlideViewModel"/> wrapping the given model.</summary>
     public SlideViewModel(SlideModel model, int number)
     {
         Model = model;
         _slideNumber = number;
         _transition = model.Transition;
+        _notes = model.Notes;
 
         foreach (var el in model.Elements)
             Elements.Add(new ElementViewModel(el));
@@ -42,6 +48,15 @@ public partial class SlideViewModel : ObservableObject
         var vm = new ElementViewModel(element);
         Elements.Add(vm);
         return vm;
+    }
+
+    /// <summary>Move an element in the z-order (model + VM). Index 0 is the back-most.</summary>
+    public void MoveElement(int from, int to)
+    {
+        var model = Model.Elements[from];
+        Model.Elements.RemoveAt(from);
+        Model.Elements.Insert(to, model);
+        Elements.Move(from, to);
     }
 
     /// <summary>Remove an element from this slide (model + VM).</summary>

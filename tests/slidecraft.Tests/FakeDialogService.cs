@@ -41,4 +41,22 @@ internal sealed class FakeDialogService : IDialogService
         Confirms.Add(messageKey);
         return ConfirmAnswer;
     }
+
+    /// <summary>Find/Replace dialogs requested: true = Replace mode.</summary>
+    public List<bool> FindReplaceRequests { get; } = new();
+
+    /// <summary>Value returned by the Zoom dialog (<c>null</c> = Cancel).</summary>
+    public int? ZoomAnswer { get; set; }
+
+    /// <summary>Names of the informational dialogs shown ("Shortcuts", "About").</summary>
+    public List<string> InfoDialogs { get; } = new();
+
+    public void ShowFindReplace(slidecraft.ViewModels.FindReplaceViewModel findReplace, bool replaceMode) =>
+        FindReplaceRequests.Add(replaceMode);
+
+    public int? ShowZoomDialog(int currentPercent) => ZoomAnswer;
+
+    public void ShowKeyboardShortcuts() => InfoDialogs.Add("Shortcuts");
+
+    public void ShowAbout() => InfoDialogs.Add("About");
 }
