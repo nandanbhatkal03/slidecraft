@@ -58,12 +58,7 @@ public partial class ElementViewModel : ObservableObject
     public bool IsEmptyPlaceholder => IsText && IsPlaceholder && string.IsNullOrEmpty(Text);
 
     /// <summary>Resource key of the prompt shown in an empty placeholder.</summary>
-    public string PromptKey => PlaceholderType switch
-    {
-        PlaceholderType.Title => "Str_ClickToAddTitle",
-        PlaceholderType.Subtitle => "Str_ClickToAddSubtitle",
-        _ => "Str_ClickToAddText"
-    };
+    public string PromptKey => Services.LayoutFactory.PromptKey(PlaceholderType);
 
     // ── Text-specific ────────────────────────────────────────────────
 

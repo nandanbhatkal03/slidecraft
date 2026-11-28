@@ -1,0 +1,45 @@
+<Window x:Class="slidecraft.Views.FindReplaceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}"
+        Title="{DynamicResource Cmd_Replace}">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Label Grid.Row="0" Content="{DynamicResource Find_FindWhat}" Target="{Binding ElementName=FindBox}"
+               Foreground="{DynamicResource App.Brush.PaneForeground}" VerticalAlignment="Center" Margin="0,0,8,8" />
+        <TextBox x:Name="FindBox" Grid.Row="0" Grid.Column="1" Style="{StaticResource DialogTextBox}" Margin="0,0,12,8"
+                 Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}" />
+        <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource DialogButton}" IsDefault="True"
+                Content="{DynamicResource Find_FindNext}" Command="{Binding FindNextCommand}" />
+
+        <Label x:Name="ReplaceLabel" Grid.Row="1" Content="{DynamicResource Find_ReplaceWith}" Target="{Binding ElementName=ReplaceBox}"
+               Foreground="{DynamicResource App.Brush.PaneForeground}" VerticalAlignment="Center" Margin="0,0,8,8" />
+        <TextBox x:Name="ReplaceBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource DialogTextBox}" Margin="0,0,12,8"
+                 Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}" />
+        <Button x:Name="ReplaceButton" Grid.Row="1" Grid.Column="2" Style="{StaticResource DialogButton}"
+                Content="{DynamicResource Cmd_Replace}" Command="{Binding ReplaceCommand}" />
+
+        <CheckBox Grid.Row="2" Grid.Column="1" Style="{StaticResource DialogCheck}"
+                  Content="{DynamicResource Find_MatchCase}" IsChecked="{Binding MatchCase}" />
+        <Button x:Name="ReplaceAllButton" Grid.Row="2" Grid.Column="2" Style="{StaticResource DialogButton}"
+                Content="{DynamicResource Find_ReplaceAll}" Command="{Binding ReplaceAllCommand}" />
+
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding StatusText}" TextWrapping="Wrap"
+                   Foreground="{DynamicResource App.Brush.PaneSubtle}" VerticalAlignment="Center" Margin="0,0,12,8"
+                   AutomationProperties.LiveSetting="Polite" />
+        <Button Grid.Row="3" Grid.Column="2" Style="{StaticResource DialogButton}" IsCancel="True"
+                Content="{DynamicResource Cmd_Close}" Click="OnCloseClick" />
+    </Grid>
+</Window>

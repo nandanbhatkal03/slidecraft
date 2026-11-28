@@ -1,68 +1,97 @@
-using slidecraft.Helpers;
 using slidecraft.Models;
 
 namespace slidecraft.Services;
 
+/// <summary>Position and formatting of one placeholder in a slide layout (960 × 540 pt slide).</summary>
+/// <param name="Type">Placeholder role.</param>
+/// <param name="X">Left edge in points.</param>
+/// <param name="Y">Top edge in points.</param>
+/// <param name="Width">Width in points.</param>
+/// <param name="Height">Height in points.</param>
+/// <param name="FontSize">Default font size in points.</param>
+/// <param name="FontFamily">Default Latin font.</param>
+/// <param name="Alignment">Paragraph alignment.</param>
+/// <param name="Anchor">Vertical anchor of the text.</param>
+public sealed record PlaceholderTemplate(
+    PlaceholderType Type, double X, double Y, double Width, double Height,
+    double FontSize, string FontFamily, TextAlign Alignment, VerticalAnchor Anchor);
+
 /// <summary>
-/// Creates slides pre-populated with placeholder <see cref="TextElement"/>s
-/// according to a named layout.
+/// The slide layouts (Title Slide, Title and Content, Blank) and the
+/// placeholders each one adds, positioned as in PowerPoint's default
+/// 16:9 template.
 /// </summary>
 public static class LayoutFactory
 {
-    /// <summary>
-    /// Populate <paramref name="slide"/> with placeholder elements matching
-    /// the requested layout.
-    /// </summary>
+    /// <summary>Layout key of the Title Slide layout.</summary>
+    public const string Title = "Title";
+
+    /// <summary>Layout key of the Title and Content layout.</summary>
+    public const string TitleContent = "TitleContent";
+
+    /// <summary>Layout key of the Blank layout.</summary>
+    public const string Blank = "Blank";
+
+    private static readonly IReadOnlyList<PlaceholderTemplate> TitleSlide = new[]
+    {
+        new PlaceholderTemplate(PlaceholderType.Title, 120, 88, 720, 190, 60,
+            TextElement.DefaultHeadingFont, TextAlign.Center, VerticalAnchor.Bottom),
+        new PlaceholderTemplate(PlaceholderType.Subtitle, 120, 282, 720, 132, 24,
+            TextElement.DefaultBodyFont, TextAlign.Center, VerticalAnchor.Top)
+    };
+
+    private static readonly IReadOnlyList<PlaceholderTemplate> TitleAndContent = new[]
+    {
+        new PlaceholderTemplate(PlaceholderType.Title, 66, 29, 828, 105, 44,
+            TextElement.DefaultHeadingFont, TextAlign.Left, VerticalAnchor.Middle),
+        new PlaceholderTemplate(PlaceholderType.Body, 66, 134, 828, 352, 28,
+            TextElement.DefaultBodyFont, TextAlign.Left, VerticalAnchor.Top)
+    };
+
+    /// <summary>Normalise a layout key (unknown or null keys become <see cref="Blank"/>).</summary>
+    public static string Normalize(string? layoutKey) =>
+        layoutKey is Title or TitleContent ? layoutKey : Blank;
+
+    /// <summary>The placeholders of a layout (empty for Blank).</summary>
+    public static IReadOnlyList<PlaceholderTemplate> Templates(string? layoutKey) => Normalize(layoutKey) switch
+    {
+        Title => TitleSlide,
+        TitleContent => TitleAndContent,
+        _ => Array.Empty<PlaceholderTemplate>()
+    };
+
+    /// <summary>The template for a placeholder role in a layout, or <c>null</c>.</summary>
+    public static PlaceholderTemplate? TemplateFor(string? layoutKey, PlaceholderType type) =>
+        type == PlaceholderType.None ? null : Templates(layoutKey).FirstOrDefault(t => t.Type == type);
+
+    /// <summary>Set the slide's layout and add that layout's placeholders.</summary>
     /// <param name="slide">The slide model to populate.</param>
-    /// <param name="layoutKey">
-    /// One of <c>"Title"</c>, <c>"TitleContent"</c>, or <c>"Blank"</c>.
-    /// </param>
+    /// <param name="layoutKey">One of <c>"Title"</c>, <c>"TitleContent"</c> or <c>"Blank"</c>.</param>
     public static void Apply(SlideModel slide, string? layoutKey)
     {
-        var loc = LocalizationService.Instance;
-
-        switch (layoutKey)
-        {
-            case "Title":
-                slide.Elements.Add(new TextElement
-                {
-                    Text = loc.Get("Str_ClickToAddTitle"),
-                    X = 60, Y = 160,
-                    Width = 840, Height = 80,
-                    FontSize = 44,
-                    Bold = true
-                });
-                slide.Elements.Add(new TextElement
-                {
-                    Text = loc.Get("Str_ClickToAddText"),
-                    X = 160, Y = 300,
-                    Width = 640, Height = 60,
-                    FontSize = 24
-                });
-                break;
-
-            case "TitleContent":
-                slide.Elements.Add(new TextElement
-                {
-                    Text = loc.Get("Str_ClickToAddTitle"),
-                    X = 40, Y = 20,
-                    Width = 880, Height = 60,
-                    FontSize = 36,
-                    Bold = true
-                });
-                slide.Elements.Add(new TextElement
-                {
-                    Text = loc.Get("Str_ClickToAddText"),
-                    X = 40, Y = 100,
-                    Width = 880, Height = 400,
-                    FontSize = 24
-                });
-                break;
-
-            case "Blank":
-            default:
-                // No placeholders
-                break;
-        }
+        slide.Layout = Normalize(layoutKey);
+        foreach (var template in Templates(slide.Layout))
+            slide.Elements.Add(Create(template));
     }
+
+    /// <summary>Create a new empty placeholder from a template.</summary>
+    public static TextElement Create(PlaceholderTemplate t) => new()
+    {
+        IsPlaceholder = true,
+        PlaceholderType = t.Type,
+        X = t.X, Y = t.Y, Width = t.Width, Height = t.Height,
+        FontSize = t.FontSize,
+        FontFamily = t.FontFamily,
+        Alignment = t.Alignment,
+        VerticalAnchor = t.Anchor,
+        Text = LocalizationService.Instance.Get(PromptKey(t.Type))
+    };
+
+    /// <summary>Resource key of the prompt shown in an empty placeholder of the given role.</summary>
+    public static string PromptKey(PlaceholderType type) => type switch
+    {
+        PlaceholderType.Title => "Str_ClickToAddTitle",
+        PlaceholderType.Subtitle => "Str_ClickToAddSubtitle",
+        _ => "Str_ClickToAddText"
+    };
 }

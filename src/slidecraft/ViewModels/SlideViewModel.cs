@@ -50,6 +50,15 @@ public partial class SlideViewModel : ObservableObject
         return vm;
     }
 
+    /// <summary>Move an element in the z-order (model + VM). Index 0 is the back-most.</summary>
+    public void MoveElement(int from, int to)
+    {
+        var model = Model.Elements[from];
+        Model.Elements.RemoveAt(from);
+        Model.Elements.Insert(to, model);
+        Elements.Move(from, to);
+    }
+
     /// <summary>Remove an element from this slide (model + VM).</summary>
     public void RemoveElement(ElementViewModel vm)
     {

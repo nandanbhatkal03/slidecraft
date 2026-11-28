@@ -1,9 +1,11 @@
+using slidecraft.ViewModels;
+
 namespace slidecraft.Services;
 
 /// <summary>
-/// File dialogs and message boxes used by the view model. Behind an
-/// interface so tests can simulate the user (choose a file, cancel, answer
-/// a prompt) without showing any UI.
+/// File dialogs, message boxes and the app's own dialogs, used by the view
+/// model. Behind an interface so tests can simulate the user (choose a
+/// file, cancel, answer a prompt) without showing any UI.
 /// </summary>
 public interface IDialogService
 {
@@ -29,4 +31,20 @@ public interface IDialogService
     /// <summary>Ask a Yes / No / Cancel question identified by a resource key.</summary>
     /// <returns><c>true</c> for Yes, <c>false</c> for No, <c>null</c> for Cancel.</returns>
     bool? ShowConfirm(string messageKey);
+
+    /// <summary>Show the (modeless) Find / Replace dialog.</summary>
+    /// <param name="findReplace">State and commands of the dialog.</param>
+    /// <param name="replaceMode"><c>true</c> to show the Replace fields.</param>
+    void ShowFindReplace(FindReplaceViewModel findReplace, bool replaceMode);
+
+    /// <summary>Ask for a zoom percentage (10–400).</summary>
+    /// <param name="currentPercent">Zoom shown when the dialog opens.</param>
+    /// <returns>The chosen percentage, or <c>null</c> if cancelled.</returns>
+    int? ShowZoomDialog(int currentPercent);
+
+    /// <summary>Show the list of keyboard shortcuts.</summary>
+    void ShowKeyboardShortcuts();
+
+    /// <summary>Show the About dialog (name, version, libraries, licences).</summary>
+    void ShowAbout();
 }

@@ -81,6 +81,8 @@ public partial class MainViewModel
     {
         if (oldValue is not null) oldValue.PropertyChanged -= OnCurrentSlidePropertyChanged;
         if (newValue is not null) newValue.PropertyChanged += OnCurrentSlidePropertyChanged;
+        if (SelectedElement is not null && newValue?.Elements.Contains(SelectedElement) != true)
+            SelectedElement = null; // selection belongs to the slide that was left
     }
 
     /// <summary>Typing in the notes pane marks the presentation as changed.</summary>
@@ -121,7 +123,7 @@ public partial class MainViewModel
     /// </summary>
     public string FontSizeText
     {
-        get => SelectedElement is { IsText: true } sel ? sel.FontSize.ToString("0.#", CultureInfo.CurrentCulture) : "";
+        get => SelectedElement is { IsText: true } sel ? FormatSize(sel.FontSize) : "";
         set
         {
             if (double.TryParse(value, NumberStyles.Float, CultureInfo.CurrentCulture, out var size))
