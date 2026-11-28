@@ -403,6 +403,27 @@ public sealed class RibbonCommandTests
         Assert.Equal(MainViewModel.MinZoom, _vm.ZoomPercent);
     }
 
+    /// <summary>The status bar's − / + buttons step the zoom by 10 % within 10–400 %.</summary>
+    [Fact]
+    public void ZoomInOut_StepByTen_WithinLimits()
+    {
+        _vm.ZoomPercent = 100;
+
+        _vm.ZoomInCommand.Execute(null);
+        Assert.Equal(110, _vm.ZoomPercent);
+        _vm.ZoomOutCommand.Execute(null);
+        _vm.ZoomOutCommand.Execute(null);
+        Assert.Equal(90, _vm.ZoomPercent);
+
+        _vm.ZoomPercent = 15;
+        _vm.ZoomOutCommand.Execute(null);
+        Assert.Equal(MainViewModel.MinZoom, _vm.ZoomPercent);
+        _vm.ZoomPercent = 395;
+        _vm.ZoomInCommand.Execute(null);
+        Assert.Equal(MainViewModel.MaxZoom, _vm.ZoomPercent);
+        Assert.Equal(4.0, _vm.ZoomScale);
+    }
+
     /// <summary>Normal / Slide Sorter switch, gridlines toggle, and the Help dialogs open.</summary>
     [Fact]
     public void ViewModesGridlinesAndHelp()

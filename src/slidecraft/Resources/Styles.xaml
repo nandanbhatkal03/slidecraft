@@ -187,6 +187,54 @@
                        CommandParameter="{Binding}" h:RibbonIcon.Glyph="E8A5" />
     </DataTemplate>
 
+    <!-- Flat status-bar button (text or icon); dims when disabled, accent background when checked. -->
+    <Style x:Key="StatusButton" TargetType="ButtonBase">
+        <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource App.Brush.Hover}" />
+                        </Trigger>
+                        <Trigger Property="ToggleButton.IsChecked" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource App.Brush.Hover}" />
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource App.Brush.Accent}" />
+                            <Setter TargetName="Bg" Property="BorderThickness" Value="0,0,0,2" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource App.Brush.Accent}" />
+                            <Setter TargetName="Bg" Property="BorderThickness" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Icon-only status-bar button: Content is the icon-font character, e.g. Content="&#xE70B;". -->
+    <Style x:Key="StatusIconButton" TargetType="ButtonBase" BasedOn="{StaticResource StatusButton}">
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" FontFamily="{StaticResource IconFont}" FontSize="15" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Glyph + label used inside gallery items. -->
     <DataTemplate x:Key="OptionTileTemplate">
         <StackPanel Width="76" Margin="2">

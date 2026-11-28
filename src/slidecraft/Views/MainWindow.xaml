@@ -175,26 +175,76 @@
         </Fluent:Ribbon>
 
         <!-- ═══════════════════════════ STATUS BAR ═══════════════════════════ -->
-        <Fluent:StatusBar x:Name="AppStatusBar" DockPanel.Dock="Bottom" Background="{DynamicResource App.Brush.Pane}"
-                          Foreground="{DynamicResource App.Brush.PaneForeground}"
-                          BorderBrush="{DynamicResource App.Brush.Border}" BorderThickness="0,1,0,0">
-            <Fluent:StatusBar.Resources>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
-                </Style>
-            </Fluent:StatusBar.Resources>
-            <Fluent:StatusBarItem HorizontalAlignment="Left" Margin="8,0">
-                <TextBlock Text="{Binding SlideStatusText}" />
-            </Fluent:StatusBarItem>
-            <Separator HorizontalAlignment="Left" />
-            <Fluent:StatusBarItem HorizontalAlignment="Left" Margin="8,0">
-                <TextBlock Text="{Binding LanguageStatusText}" />
-            </Fluent:StatusBarItem>
-            <Fluent:StatusBarItem HorizontalAlignment="Right" Margin="8,0">
-                <Fluent:ToggleButton Header="{DynamicResource Cmd_Notes}" h:RibbonIcon.Glyph="E70B" Size="Middle"
-                                     IsChecked="{Binding IsNotesPaneVisible}" />
-            </Fluent:StatusBarItem>
-        </Fluent:StatusBar>
+        <!-- Left: slide position, language (click to toggle), accessibility.
+             Right: notes, comments, views, zoom slider, fit to window. -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource App.Brush.Pane}"
+                BorderBrush="{DynamicResource App.Brush.Border}" BorderThickness="0,1,0,0" Padding="6,1"
+                TextElement.Foreground="{DynamicResource App.Brush.PaneForeground}"
+                AutomationProperties.AutomationId="StatusBar">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding SlideStatusText}" VerticalAlignment="Center" Margin="8,0,12,0" />
+                <Button DockPanel.Dock="Left" Style="{StaticResource StatusButton}" Content="{Binding LanguageStatusText}"
+                        Command="{Binding ToggleLanguageCommand}" ToolTip="{DynamicResource Status_LanguageTooltip}"
+                        AutomationProperties.AutomationId="StatusLanguage" />
+
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE9A6;"
+                        Command="{Binding FitToWindowCommand}" ToolTip="{DynamicResource View_FitToWindow}"
+                        AutomationProperties.Name="{DynamicResource View_FitToWindow}" Margin="2,0,4,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusButton}" MinWidth="52"
+                        Content="{Binding ZoomPercent}" ContentStringFormat="{}{0}%"
+                        Command="{Binding ShowZoomDialogCommand}" ToolTip="{DynamicResource Cmd_Zoom}"
+                        AutomationProperties.Name="{DynamicResource Cmd_Zoom}" AutomationProperties.AutomationId="StatusZoomPercent" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE710;"
+                        Command="{Binding ZoomInCommand}" ToolTip="{DynamicResource Cmd_ZoomIn}"
+                        AutomationProperties.Name="{DynamicResource Cmd_ZoomIn}" />
+                <Slider DockPanel.Dock="Right" Width="120" VerticalAlignment="Center" Margin="2,0"
+                        Minimum="10" Maximum="400"
+                        Value="{Binding ZoomPercent}" IsSnapToTickEnabled="True" TickFrequency="1"
+                        SmallChange="10" LargeChange="50" ToolTip="{DynamicResource Cmd_Zoom}"
+                        AutomationProperties.Name="{DynamicResource Cmd_Zoom}" AutomationProperties.AutomationId="StatusZoomSlider" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE738;"
+                        Command="{Binding ZoomOutCommand}" ToolTip="{DynamicResource Cmd_ZoomOut}"
+                        AutomationProperties.Name="{DynamicResource Cmd_ZoomOut}" />
+                <Separator DockPanel.Dock="Right" Margin="6,4" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE786;"
+                        Command="{Binding StartSlideshowFromCurrentCommand}" ToolTip="{DynamicResource Cmd_FromCurrent}"
+                        AutomationProperties.Name="{DynamicResource Cmd_FromCurrent}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE736;"
+                        h:Unavailable.Is="True" AutomationProperties.Name="{DynamicResource View_ReadingView}" />
+                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE8A9;"
+                              IsChecked="{Binding IsSlideSorterView, Mode=OneWay}" Command="{Binding SetViewCommand}"
+                              CommandParameter="{x:Static vm:EditorView.SlideSorter}" ToolTip="{DynamicResource View_SlideSorter}"
+                              AutomationProperties.Name="{DynamicResource View_SlideSorter}" />
+                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource StatusIconButton}" Content="&#xE8A1;"
+                              IsChecked="{Binding IsNormalView, Mode=OneWay}" Command="{Binding SetViewCommand}"
+                              CommandParameter="{x:Static vm:EditorView.Normal}" ToolTip="{DynamicResource View_Normal}"
+                              AutomationProperties.Name="{DynamicResource View_Normal}" />
+                <Separator DockPanel.Dock="Right" Margin="6,4" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StatusButton}" h:Unavailable.Is="True"
+                        AutomationProperties.Name="{DynamicResource Grp_Comments}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE90A;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{DynamicResource Grp_Comments}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource StatusButton}" IsChecked="{Binding IsNotesPaneVisible}"
+                              ToolTip="{DynamicResource Cmd_Notes}" AutomationProperties.Name="{DynamicResource Cmd_Notes}"
+                              AutomationProperties.AutomationId="StatusNotes">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE70B;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{DynamicResource Cmd_Notes}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+                <!-- Added last so that, on narrow windows, this low-priority item trims instead of Notes. -->
+                <Button DockPanel.Dock="Left" Style="{StaticResource StatusButton}" Margin="4,0,0,0" HorizontalContentAlignment="Left"
+                        h:Unavailable.Is="True" AutomationProperties.Name="{DynamicResource Status_Accessibility}">
+                    <DockPanel>
+                        <TextBlock Text="&#xE7EF;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{DynamicResource Status_Accessibility}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Button>
+            </DockPanel>
+        </Border>
 
         <!-- ═══════════════════════════ MAIN AREA ═══════════════════════════ -->
         <Grid Background="{DynamicResource App.Brush.Workspace}">
