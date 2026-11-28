@@ -7,26 +7,24 @@ namespace slidecraft.Services;
 /// Thin wrapper around Win32 file dialogs and WPF message boxes,
 /// making them mockable for tests and centralising filter strings.
 /// </summary>
-public class DialogService
+public sealed class DialogService : IDialogService
 {
     private readonly LocalizationService _loc = LocalizationService.Instance;
 
-    /// <summary>Show a Save File dialog for .pptx files.</summary>
-    /// <returns>The chosen path, or <c>null</c> if cancelled.</returns>
-    public virtual string? ShowSaveDialog(string? initialPath = null)
+    /// <inheritdoc />
+    public string? ShowSaveDialog(string? initialPath = null)
     {
         var dlg = new SaveFileDialog
         {
             Filter = _loc.Get("Dlg_PptxFilter"),
             DefaultExt = ".pptx",
-            FileName = initialPath ?? "Presentation.pptx"
+            FileName = initialPath ?? _loc.Get("Dlg_DefaultFileName")
         };
         return dlg.ShowDialog() == true ? dlg.FileName : null;
     }
 
-    /// <summary>Show an Open File dialog for .pptx files.</summary>
-    /// <returns>The chosen path, or <c>null</c> if cancelled.</returns>
-    public virtual string? ShowOpenDialog()
+    /// <inheritdoc />
+    public string? ShowOpenDialog()
     {
         var dlg = new OpenFileDialog
         {
@@ -36,9 +34,8 @@ public class DialogService
         return dlg.ShowDialog() == true ? dlg.FileName : null;
     }
 
-    /// <summary>Show an Open File dialog for image files.</summary>
-    /// <returns>The chosen path, or <c>null</c> if cancelled.</returns>
-    public virtual string? ShowImageDialog()
+    /// <inheritdoc />
+    public string? ShowImageDialog()
     {
         var dlg = new OpenFileDialog
         {
@@ -48,16 +45,16 @@ public class DialogService
         return dlg.ShowDialog() == true ? dlg.FileName : null;
     }
 
-    /// <summary>Show an informational message box.</summary>
-    public virtual void ShowInfo(string messageKey)
+    /// <inheritdoc />
+    public void ShowInfo(string messageKey)
     {
         var msg = _loc.Get(messageKey);
         var title = _loc.Get("AppTitle");
         MessageBox.Show(msg, title, MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    /// <summary>Show an error message box.</summary>
-    public virtual void ShowError(string messageKey, string? detail = null)
+    /// <inheritdoc />
+    public void ShowError(string messageKey, string? detail = null)
     {
         var msg = _loc.Get(messageKey);
         if (detail != null) msg += "\n\n" + detail;
@@ -65,11 +62,8 @@ public class DialogService
         MessageBox.Show(msg, title, MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
-    /// <summary>
-    /// Show a Yes/No/Cancel confirmation dialog.
-    /// Returns <c>true</c> for Yes, <c>false</c> for No, <c>null</c> for Cancel.
-    /// </summary>
-    public virtual bool? ShowConfirm(string messageKey)
+    /// <inheritdoc />
+    public bool? ShowConfirm(string messageKey)
     {
         var msg = _loc.Get(messageKey);
         var title = _loc.Get("Msg_Confirm");

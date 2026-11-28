@@ -18,7 +18,7 @@ A lightweight PowerPoint-style desktop app built with .NET 8, WPF and the Open X
 - **O3: Slide transitions** (`SlideModel.Transition`) — None, Fade, Push, and Wipe transitions selectable per slide and exported as Open XML `<p:transition>`.
 - **O4: Slideshow mode** (`SlideshowWindow`, F5) — Fullscreen presentation with arrow keys (←/→/↑/↓), Space, PageUp/PageDown, Home/End, mouse click, and Esc to exit; animated transition effects.
 - **O5: Deck manipulation & Undo/Redo** (`MainViewModel`) — Delete slide, duplicate slide, move slide up/down; full Memento-based Undo (Ctrl+Z) and Redo (Ctrl+Y).
-- **O6: Bilingual UI Architecture** (`LocalizationService`) — All UI strings wired via `{DynamicResource ...}` keys in English (`Strings.en.xaml`) and Kannada (`Strings.kn.xaml`) ready for instant live toggle.
+- **O6: English ↔ Kannada UI** (`LocalizationService`, `MainViewModel.SwitchLanguageCommand` / `ToggleLanguageCommand`) — Language menu and a toolbar toggle switch the whole UI instantly; the choice is remembered between runs. Kannada text on slides is exported with `kn-IN` language tags and the Nirmala UI font.
 
 ## Run
 
@@ -39,10 +39,17 @@ A lightweight PowerPoint-style desktop app built with .NET 8, WPF and the Open X
 
 ## Tests
 
-Execute the automated test suite covering full Open XML round-trip tests, validator checks, and edge cases:
 ```bash
 dotnet test
 ```
+
+| File | Covers |
+|---|---|
+| `tests/slidecraft.Tests/RoundTripTests.cs` | Save → open round trip (text, bold, italic, colour, size, image, transition, positions within 1 pt), Kannada and mixed-script text, `OpenXmlValidator` reports zero errors, unsupported shapes skipped, undo/redo |
+| `tests/slidecraft.Tests/LocalizationTests.cs` | English/Kannada key parity, every Kannada value translated, `{0}` placeholders match, live switching, persistence |
+| `tests/slidecraft.Tests/EndToEndTests.cs` | Builds a 3-slide deck through the real commands (Title layout, formatting, PNG, Fade/Push/Wipe), saves, reopens and compares; opens PowerPoint-style decks and any sample in `tests/MiniPowerPoint.Tests/Samples/`; corrupt, empty, missing and locked files; cancelled dialogs |
+
+Set `SLIDECRAFT_E2E_OUTPUT` to a folder before `dotnet test` to keep the generated decks for opening in PowerPoint or LibreOffice. A click-by-click manual test script is in [docs/ManualTestChecklist.md](docs/ManualTestChecklist.md).
 
 ## Libraries
 
@@ -75,15 +82,24 @@ dotnet test
 
 ## Language
 
-Menu → Language → English / ಕನ್ನಡ  
-The application architecture is fully prepared for bilingual operation using dynamic resource dictionaries and `Nirmala UI` font rendering.
+- **Menu → Language → English / ಕನ್ನಡ**, or the toolbar button at the right end (it shows the *other* language).
+- The UI switches instantly, with no restart, and starts in the same language next time (saved in `%LOCALAPPDATA%\slidecraft\language.txt`).
+- Only the interface is translated; text you type on slides is never changed.
+- The UI uses the Nirmala UI font (ships with Windows 10/11), so Kannada renders correctly. Exported runs containing Kannada are tagged `kn-IN` with Nirmala UI as the complex-script font.
 
 ## Screenshots
 
+English UI:
+
 ![Main UI](docs/screenshots/main.png)
+
+Kannada UI:
+
 ![Kannada UI](docs/screenshots/kannada.png)
 
 ## Limitations
 
 - Charts, SmartArt, tables, and complex animation timelines from external decks are not imported (they are gracefully skipped and reported via skipped element counter).
 - Slide elements are focused on text boxes and raster images (PNG, JPEG, GIF).
+- Formatting is per text box, not per character: on import, the first run's bold/italic/size/colour applies to the whole box.
+- Placeholders in decks from other apps that inherit their position from the slide layout are placed at a default position.

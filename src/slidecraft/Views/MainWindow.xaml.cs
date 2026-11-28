@@ -11,13 +11,20 @@ namespace slidecraft.Views;
 
 /// <summary>
 /// Code-behind for the main application window. Handles pure UI concerns:
-/// canvas rendering, element selection, status bar updates.
+/// canvas rendering, element selection and status bar updates. Language
+/// switching is bound to <see cref="MainViewModel"/> commands; the status bar
+/// and title re-render via <see cref="MainViewModel.StatusUpdateRequested"/>.
 /// All business logic lives in <see cref="MainViewModel"/>.
 /// </summary>
 public partial class MainWindow : Window
 {
     private MainViewModel _viewModel = null!;
-    private bool _suppressEvents;
+    /// <summary>
+    /// Ignore combo-box change events. Starts <c>true</c> because XAML
+    /// <c>SelectedIndex</c> values fire SelectionChanged inside
+    /// <see cref="InitializeComponent"/>, before the ViewModel exists.
+    /// </summary>
+    private bool _suppressEvents = true;
 
     /// <summary>Initialises the main window, creates the ViewModel and wires events.</summary>
     public MainWindow()
@@ -40,6 +47,7 @@ public partial class MainWindow : Window
         RenderCanvas();
         UpdateStatusBar();
         UpdateTitleBar();
+        _suppressEvents = false;
     }
 
     // ── ViewModel property changes ───────────────────────────────────
@@ -139,14 +147,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // ── Thumbnail panel ──────────────────────────────────────────────
-
-    /// <summary>Re-render canvas when a different thumbnail is selected.</summary>
-    private void OnThumbnailSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        // The binding handles CurrentSlide update; PropertyChanged triggers RenderCanvas
-    }
-
     // ── Layout dropdown ─────────────────────────────────────────────
 
     /// <summary>Apply the chosen layout when the layout dropdown selection changes.</summary>
@@ -161,27 +161,14 @@ public partial class MainWindow : Window
 
     // ── Transition dropdown ──────────────────────────────────────────
 
-    /// <summary>Update the current slide's transition when the dropdown changes.</summary>
+    /// <summary>Forward the chosen transition to <see cref="MainViewModel.SetTransitionCommand"/>.</summary>
     private void OnTransitionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_suppressEvents || _viewModel.CurrentSlide == null) return;
-        if (TransitionCombo.SelectedItem is ComboBoxItem item && item.Tag is string tag)
+        if (_suppressEvents) return;
+        if (TransitionCombo.SelectedItem is ComboBoxItem { Tag: string tag }
+            && Enum.TryParse<TransitionType>(tag, out var transition))
         {
-            var transition = tag switch
-            {
-                "Fade" => TransitionType.Fade,
-                "Push" => TransitionType.Push,
-                "Wipe" => TransitionType.Wipe,
-                _ => TransitionType.None
-            };
-            if (_viewModel.CurrentSlide.Transition != transition)
-            {
-                _viewModel.PushUndoSnapshot();
-                _viewModel.CurrentSlide.Transition = transition;
-                _viewModel.IsDirty = true;
-                UpdateTitleBar();
-                UpdateStatusBar();
-            }
+            _viewModel.SetTransitionCommand.Execute(transition);
         }
     }
 

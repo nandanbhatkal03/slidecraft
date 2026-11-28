@@ -5,6 +5,8 @@
         WindowState="Maximized"
         WindowStyle="None"
         Background="Black"
+        FontFamily="{StaticResource AppFontFamily}"
+        TextOptions.TextFormattingMode="Ideal"
         KeyDown="OnKeyDown"
         MouseLeftButtonDown="OnMouseClick"
         Cursor="None">

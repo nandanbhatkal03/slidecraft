@@ -12,13 +12,12 @@ namespace slidecraft.Services;
 /// Open XML SDK. Unsupported shapes (charts, SmartArt, tables) are silently
 /// skipped and their count is returned.
 /// </summary>
-public sealed class PptxImportService : IPptxService
+public sealed class PptxImportService
 {
-    /// <inheritdoc />
-    public void Save(PresentationModel model, string path)
-        => throw new NotSupportedException("Use PptxExportService for saving.");
-
-    /// <inheritdoc />
+    /// <summary>Open the .pptx at <paramref name="path"/> and convert it to a model.</summary>
+    /// <returns>The model and the number of unsupported elements that were skipped.</returns>
+    /// <exception cref="IOException">The file is locked or missing.</exception>
+    /// <exception cref="DocumentFormat.OpenXml.Packaging.OpenXmlPackageException">The file is not a valid package.</exception>
     public (PresentationModel Model, int SkippedCount) Open(string path)
     {
         var model = new PresentationModel { FilePath = path };

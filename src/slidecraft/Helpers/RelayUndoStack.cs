@@ -8,12 +8,6 @@ public sealed class RelayUndoStack
     private readonly Stack<byte[]> _undoStack = new();
     private readonly Stack<byte[]> _redoStack = new();
 
-    /// <summary>Whether there is an action to undo.</summary>
-    public bool CanUndo => _undoStack.Count > 0;
-
-    /// <summary>Whether there is an action to redo.</summary>
-    public bool CanRedo => _redoStack.Count > 0;
-
     /// <summary>Push a snapshot of the current state before a change onto the undo stack and clear redo.</summary>
     public void Push(byte[] snapshot)
     {

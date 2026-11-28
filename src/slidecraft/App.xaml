@@ -5,8 +5,24 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/LanguageNames.xaml" />
+                <!-- Replaced at startup by LocalizationService with the saved language. -->
                 <ResourceDictionary Source="Resources/Strings.en.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!--
+              UI font with Kannada fallback. Nirmala UI ships with Windows 10/11 and
+              shapes Kannada correctly; Segoe UI / Noto Sans Kannada are fallbacks.
+            -->
+            <FontFamily x:Key="AppFontFamily">Nirmala UI, Segoe UI, Noto Sans Kannada</FontFamily>
+
+            <!-- Popups (context menus, tooltips) do not inherit the window font. -->
+            <Style TargetType="ContextMenu">
+                <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            </Style>
+            <Style TargetType="ToolTip">
+                <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

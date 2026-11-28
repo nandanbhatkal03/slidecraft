@@ -1,7 +1,7 @@
 <UserControl x:Class="slidecraft.Views.FormatBar"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Height="32">
+             MinHeight="32">
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <!-- Bold -->
         <Button Content="B" FontWeight="Bold" MinWidth="28" Padding="4,2"
@@ -18,7 +18,7 @@
         <!-- Font Size -->
         <TextBlock Text="{DynamicResource Fmt_FontSize}"
                    VerticalAlignment="Center" Margin="0,0,4,0" FontSize="12" />
-        <ComboBox x:Name="FontSizeCombo" Width="60" IsEditable="True"
+        <ComboBox x:Name="FontSizeCombo" MinWidth="60" IsEditable="True"
                   SelectionChanged="OnFontSizeChanged"
                   LostFocus="OnFontSizeLostFocus"
                   KeyDown="OnFontSizeKeyDown"
@@ -43,7 +43,7 @@
         <!-- Colour palette -->
         <TextBlock Text="{DynamicResource Fmt_Color}"
                    VerticalAlignment="Center" Margin="0,0,4,0" FontSize="12" />
-        <ComboBox x:Name="ColorCombo" Width="80"
+        <ComboBox x:Name="ColorCombo" MinWidth="90"
                   SelectionChanged="OnColorChanged"
                   ToolTip="{DynamicResource Fmt_Color}">
             <ComboBox.ItemTemplate>
@@ -56,14 +56,14 @@
                     </StackPanel>
                 </DataTemplate>
             </ComboBox.ItemTemplate>
-            <ComboBoxItem Content="Black"   Tag="Black"       IsSelected="True" />
-            <ComboBoxItem Content="Red"     Tag="#E74C3C" />
-            <ComboBoxItem Content="Blue"    Tag="#3498DB" />
-            <ComboBoxItem Content="Green"   Tag="#27AE60" />
-            <ComboBoxItem Content="Orange"  Tag="#E67E22" />
-            <ComboBoxItem Content="Purple"  Tag="#9B59B6" />
-            <ComboBoxItem Content="Gray"    Tag="#7F8C8D" />
-            <ComboBoxItem Content="White"   Tag="White" />
+            <ComboBoxItem Content="{DynamicResource Color_Black}" Tag="#000000" IsSelected="True" />
+            <ComboBoxItem Content="{DynamicResource Color_Red}" Tag="#E74C3C" />
+            <ComboBoxItem Content="{DynamicResource Color_Blue}" Tag="#3498DB" />
+            <ComboBoxItem Content="{DynamicResource Color_Green}" Tag="#27AE60" />
+            <ComboBoxItem Content="{DynamicResource Color_Orange}" Tag="#E67E22" />
+            <ComboBoxItem Content="{DynamicResource Color_Purple}" Tag="#9B59B6" />
+            <ComboBoxItem Content="{DynamicResource Color_Gray}" Tag="#7F8C8D" />
+            <ComboBoxItem Content="{DynamicResource Color_White}" Tag="#FFFFFF" />
         </ComboBox>
     </StackPanel>
 </UserControl>

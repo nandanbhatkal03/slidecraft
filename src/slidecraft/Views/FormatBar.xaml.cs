@@ -39,10 +39,6 @@ public partial class FormatBar : UserControl
                 foreach (ComboBoxItem item in ColorCombo.Items)
                 {
                     var tag = (item.Tag as string ?? "").TrimStart('#').ToUpperInvariant();
-                    // Handle named colours
-                    if (tag == "BLACK") tag = "000000";
-                    else if (tag == "WHITE") tag = "FFFFFF";
-
                     if (tag == hex)
                     {
                         ColorCombo.SelectedItem = item;
@@ -87,42 +83,19 @@ public partial class FormatBar : UserControl
         }
     }
 
+    /// <summary>Parse the typed or selected size and forward it to <see cref="MainViewModel.SetFontSizeCommand"/>.</summary>
     private void ApplyFontSizeText(string? text)
     {
-        var vm = GetMainViewModel();
-        if (vm?.SelectedElement is not { IsText: true } sel) return;
-
-        if (double.TryParse(text, out double size) && size >= 6 && size <= 200 && Math.Abs(sel.FontSize - size) > 0.01)
-        {
-            vm.PushUndoSnapshot();
-            sel.FontSize = size;
-            vm.IsDirty = true;
-            vm.RequestCanvasRefresh();
-        }
+        if (double.TryParse(text, out double size))
+            GetMainViewModel()?.SetFontSizeCommand.Execute(size);
     }
 
     /// <summary>Handle colour change from the ComboBox.</summary>
     private void OnColorChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_suppressEvents) return;
-        var vm = GetMainViewModel();
-        if (vm?.SelectedElement is not { IsText: true } sel) return;
-
-        if (ColorCombo.SelectedItem is ComboBoxItem item && item.Tag is string tag)
-        {
-            string hex = tag.TrimStart('#');
-            // Handle named colours
-            if (hex.Equals("Black", StringComparison.OrdinalIgnoreCase)) hex = "000000";
-            else if (hex.Equals("White", StringComparison.OrdinalIgnoreCase)) hex = "FFFFFF";
-
-            if (!hex.Equals(sel.ColorHex, StringComparison.OrdinalIgnoreCase))
-            {
-                vm.PushUndoSnapshot();
-                sel.ColorHex = hex;
-                vm.IsDirty = true;
-                vm.RequestCanvasRefresh();
-            }
-        }
+        if (ColorCombo.SelectedItem is ComboBoxItem { Tag: string tag })
+            GetMainViewModel()?.SetColorCommand.Execute(tag.TrimStart('#'));
     }
 
     /// <summary>Get the MainViewModel from the DataContext hierarchy.</summary>

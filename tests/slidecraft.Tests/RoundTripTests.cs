@@ -6,6 +6,7 @@ using slidecraft.Services;
 using slidecraft.ViewModels;
 using Xunit;
 using P = DocumentFormat.OpenXml.Presentation;
+using D = DocumentFormat.OpenXml.Drawing;
 
 namespace slidecraft.Tests;
 
@@ -186,6 +187,80 @@ public sealed class RoundTripTests : IDisposable
         var (loaded, skipped) = _importer.Open(path);
         Assert.Equal(0, skipped);
         Assert.Single(loaded.Slides);
+    }
+
+    // ── Test 2b: Kannada round-trip (§10.2, Phase 2) ─────────────────
+
+    /// <summary>
+    /// Save a deck whose text contains Kannada (ನಮಸ್ಕಾರ) → reopen → text equals original.
+    /// Mixed-script and multi-line text must survive too.
+    /// </summary>
+    [Theory]
+    [InlineData("ನಮಸ್ಕಾರ")]
+    [InlineData("ಮಿನಿ ಪವರ್‌ಪಾಯಿಂಟ್")] // contains ZWNJ (U+200C)
+    [InlineData("Hello ನಮಸ್ಕಾರ World")]
+    [InlineData("ಮೊದಲ ಸಾಲು\nSecond line\n೧೨೩ ಕನ್ನಡ ಅಂಕಿಗಳು")]
+    public void RoundTrip_KannadaText_Preserved(string text)
+    {
+        var model = new PresentationModel();
+        var slide = new SlideModel();
+        slide.Elements.Add(new TextElement
+        {
+            Text = text,
+            X = 80, Y = 60, Width = 600, Height = 120,
+            FontSize = 32, Bold = true, ColorHex = "1F4E79"
+        });
+        model.Slides.Add(slide);
+
+        var path = TempFile("kannada.pptx");
+        _exporter.Save(model, path);
+        var (loaded, skipped) = _importer.Open(path);
+
+        Assert.Equal(0, skipped);
+        var t = Assert.IsType<TextElement>(Assert.Single(loaded.Slides[0].Elements));
+        Assert.Equal(text, t.Text);
+        Assert.True(t.Bold);
+        Assert.Equal(32, t.FontSize, 1);
+        Assert.Equal("1F4E79", t.ColorHex, ignoreCase: true);
+    }
+
+    /// <summary>
+    /// Kannada runs are tagged kn-IN with Nirmala UI as the complex-script
+    /// font; Latin runs stay en-US. The file must still validate.
+    /// </summary>
+    [Fact]
+    public void Save_MixedScriptText_TagsKannadaRunsAndValidates()
+    {
+        var model = new PresentationModel();
+        var slide = new SlideModel();
+        slide.Elements.Add(new TextElement { Text = "Hello ನಮಸ್ಕಾರ", X = 10, Y = 10, Width = 300, Height = 60 });
+        model.Slides.Add(slide);
+
+        var path = TempFile("mixed.pptx");
+        _exporter.Save(model, path);
+
+        using var doc = PresentationDocument.Open(path, false);
+        var runs = doc.PresentationPart!.SlideParts.Single().Slide!
+            .Descendants<D.Run>().ToList();
+
+        Assert.Equal(2, runs.Count);
+        Assert.Equal("Hello ", runs[0].Text!.Text);
+        Assert.Equal(PptxExportService.DefaultLanguageTag, runs[0].RunProperties!.Language!.Value);
+        Assert.Null(runs[0].RunProperties!.GetFirstChild<D.ComplexScriptFont>());
+
+        Assert.Equal("ನಮಸ್ಕಾರ", runs[1].Text!.Text);
+        Assert.Equal(PptxExportService.KannadaLanguageTag, runs[1].RunProperties!.Language!.Value);
+        Assert.Equal(PptxExportService.KannadaFont,
+            runs[1].RunProperties!.GetFirstChild<D.ComplexScriptFont>()!.Typeface!.Value);
+
+        Assert.Empty(new OpenXmlValidator().Validate(doc));
+
+        // Harness hook: keep the deck for opening in PowerPoint / LibreOffice by hand.
+        if (Environment.GetEnvironmentVariable("SLIDECRAFT_E2E_OUTPUT") is { Length: > 0 } outDir)
+        {
+            Directory.CreateDirectory(outDir);
+            File.Copy(path, Path.Combine(outDir, "kannada.pptx"), overwrite: true);
+        }
     }
 
     // ── Test 4: OpenXml validation (§10.4) ───────────────────────────

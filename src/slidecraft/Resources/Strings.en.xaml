@@ -19,7 +19,6 @@
   <s:String x:Key="Cmd_MoveDown">Move Down</s:String>
   <s:String x:Key="Cmd_TextBox">Text Box</s:String>
   <s:String x:Key="Cmd_Image">Image</s:String>
-  <s:String x:Key="Cmd_Delete">Delete</s:String>
   <s:String x:Key="Cmd_Slideshow">Slideshow</s:String>
   <s:String x:Key="Cmd_Undo">Undo</s:String>
   <s:String x:Key="Cmd_Redo">Redo</s:String>
@@ -46,9 +45,19 @@
   <s:String x:Key="Msg_SkippedElements">Some unsupported elements were skipped.</s:String>
   <s:String x:Key="Msg_SaveFailed">Could not save the file.</s:String>
   <s:String x:Key="Msg_Confirm">Confirm</s:String>
+  <s:String x:Key="Dlg_DefaultFileName">Presentation.pptx</s:String>
   <s:String x:Key="Dlg_ImageTitle">Select Image</s:String>
   <s:String x:Key="Dlg_PptxFilter">PowerPoint Files (*.pptx)|*.pptx</s:String>
   <s:String x:Key="Dlg_ImageFilter">Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif</s:String>
-  <s:String x:Key="Slideshow_Hint">Arrow keys: navigate | Esc: exit</s:String>
-  <s:String x:Key="Msg_NoSlides">No slides to show.</s:String>
+  <!-- Phase 2: language toggle and colour names -->
+  <s:String x:Key="Lang_SwitchTo">ಕನ್ನಡ</s:String>
+  <s:String x:Key="Lang_SwitchToTooltip">Switch the interface to Kannada</s:String>
+  <s:String x:Key="Color_Black">Black</s:String>
+  <s:String x:Key="Color_Red">Red</s:String>
+  <s:String x:Key="Color_Blue">Blue</s:String>
+  <s:String x:Key="Color_Green">Green</s:String>
+  <s:String x:Key="Color_Orange">Orange</s:String>
+  <s:String x:Key="Color_Purple">Purple</s:String>
+  <s:String x:Key="Color_Gray">Gray</s:String>
+  <s:String x:Key="Color_White">White</s:String>
 </ResourceDictionary>

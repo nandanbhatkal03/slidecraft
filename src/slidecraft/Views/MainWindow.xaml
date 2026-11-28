@@ -6,7 +6,7 @@
         Height="720" Width="1280"
         MinHeight="600" MinWidth="900"
         WindowStartupLocation="CenterScreen"
-        FontFamily="Nirmala UI, Segoe UI, Noto Sans Kannada"
+        FontFamily="{StaticResource AppFontFamily}"
         TextOptions.TextFormattingMode="Ideal"
         Closing="OnWindowClosing">
 
@@ -78,12 +78,15 @@
                           InputGestureText="F5" />
             </MenuItem>
 
-            <!-- Language (Phase 2 placeholder) -->
+            <!-- Language -->
             <MenuItem Header="{DynamicResource Menu_Language}">
-                <MenuItem Header="English"
+                <!-- Radio-style: IsChecked follows the active language (one-way). -->
+                <MenuItem Header="{DynamicResource LangName_en}"
+                          IsChecked="{Binding IsEnglish, Mode=OneWay}"
                           Command="{Binding SwitchLanguageCommand}"
                           CommandParameter="en" />
-                <MenuItem Header="ಕನ್ನಡ"
+                <MenuItem Header="{DynamicResource LangName_kn}"
+                          IsChecked="{Binding IsKannada, Mode=OneWay}"
                           Command="{Binding SwitchLanguageCommand}"
                           CommandParameter="kn" />
             </MenuItem>
@@ -150,6 +153,17 @@
                         Command="{Binding StartSlideshowCommand}"
                         ToolTip="{DynamicResource Cmd_Slideshow}"
                         MinWidth="70" Padding="6,2" />
+                <Separator />
+
+                <!-- Language toggle (shows the *other* language) -->
+            </ToolBar>
+
+            <!-- Language toggle at the right end; shows the *other* language. -->
+            <ToolBar Band="0" BandIndex="1">
+                <Button Content="{DynamicResource Lang_SwitchTo}"
+                        Command="{Binding ToggleLanguageCommand}"
+                        ToolTip="{DynamicResource Lang_SwitchToTooltip}"
+                        MinWidth="60" Padding="8,2" />
             </ToolBar>
         </ToolBarTray>
 
@@ -160,7 +174,7 @@
         <!-- ═══════════════ STATUS BAR ═══════════════ -->
         <StatusBar DockPanel.Dock="Bottom" Padding="4,2">
             <StatusBarItem>
-                <TextBlock x:Name="StatusSlideInfo" Text="Slide 1 of 1" />
+                <TextBlock x:Name="StatusSlideInfo" />
             </StatusBarItem>
             <Separator />
             <StatusBarItem>
@@ -186,12 +200,11 @@
                          SelectedItem="{Binding CurrentSlide}"
                          HorizontalContentAlignment="Stretch"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         Padding="4"
-                         SelectionChanged="OnThumbnailSelectionChanged">
+                         Padding="4">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Border BorderBrush="#999" BorderThickness="1" Margin="2"
-                                    Background="White" Height="90" CornerRadius="2">
+                                    Background="White" MinHeight="90" CornerRadius="2">
                                 <TextBlock Text="{Binding SlideNumber}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"

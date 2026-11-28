@@ -10,27 +10,36 @@ namespace slidecraft.Services;
 
 /// <summary>
 /// Exports a <see cref="PresentationModel"/> to a .pptx file using the
-/// Open XML SDK. A blank template is generated on first use to provide
-/// the required theme, slide master and slide layout parts.
+/// Open XML SDK. Each save generates a blank package (theme, slide master,
+/// slide layout) in code and appends the slides to it.
 /// </summary>
-public sealed class PptxExportService : IPptxService
+public sealed class PptxExportService
 {
-    private readonly string _templatePath;
-
-    /// <summary>Creates the service, ensuring the blank template exists.</summary>
-    public PptxExportService()
-    {
-        var dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
-        Directory.CreateDirectory(dir);
-        _templatePath = Path.Combine(dir, "blank.pptx");
-        if (!File.Exists(_templatePath))
-            CreateTemplate(_templatePath);
-    }
-
-    /// <inheritdoc />
+    /// <summary>
+    /// Save <paramref name="model"/> as a .pptx at <paramref name="path"/>.
+    /// The deck is written to a temporary file next to the target and then
+    /// moved over it, so a failed save never corrupts an existing file.
+    /// </summary>
+    /// <exception cref="IOException">The target is locked or the folder is not writable.</exception>
     public void Save(PresentationModel model, string path)
     {
-        File.Copy(_templatePath, path, overwrite: true);
+        var fullPath = Path.GetFullPath(path);
+        var tempPath = Path.Combine(Path.GetDirectoryName(fullPath)!, $".~{Guid.NewGuid():N}.pptx.tmp");
+        try
+        {
+            WriteDeck(model, tempPath);
+            File.Move(tempPath, fullPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+
+    /// <summary>Create a fresh package at <paramref name="path"/> and write every slide of <paramref name="model"/>.</summary>
+    private static void WriteDeck(PresentationModel model, string path)
+    {
+        CreateTemplate(path);
         using var doc = PresentationDocument.Open(path, true);
         var presPart = doc.PresentationPart!;
         var layout = presPart.SlideMasterParts.First().SlideLayoutParts.First();
@@ -62,14 +71,6 @@ public sealed class PptxExportService : IPptxService
             slidePart.Slide.Save();
         }
         presPart.Presentation.Save();
-    }
-
-    /// <inheritdoc />
-    public (PresentationModel Model, int SkippedCount) Open(string path)
-    {
-        // Delegation to PptxImportService — this interface method is
-        // present for symmetry; see PptxImportService.Open().
-        throw new NotSupportedException("Use PptxImportService for opening.");
     }
 
     // ── Template generation ──────────────────────────────────────────
@@ -239,16 +240,10 @@ public sealed class PptxExportService : IPptxService
         var lines = t.Text.Split('\n');
         foreach (var line in lines)
         {
-            var runProps = new D.RunProperties
-            {
-                Language = "en-US",
-                FontSize = (int)(t.FontSize * 100),
-                Bold = t.Bold,
-                Italic = t.Italic
-            };
-            runProps.Append(new D.SolidFill(new D.RgbColorModelHex { Val = t.ColorHex }));
-            runProps.Append(new D.ComplexScriptFont { Typeface = "Nirmala UI" });
-            paragraphs.Add(new D.Paragraph(new D.Run(runProps, new D.Text(line))));
+            var paragraph = new D.Paragraph();
+            foreach (var segment in ScriptSegmenter.Split(line))
+                paragraph.Append(new D.Run(BuildRunProperties(t, segment.IsKannada), new D.Text(segment.Text)));
+            paragraphs.Add(paragraph);
         }
 
         var textBody = new P.TextBody(
@@ -267,6 +262,36 @@ public sealed class PptxExportService : IPptxService
                     new D.Extents { Cx = Emu.ToEmu(t.Width), Cy = Emu.ToEmu(t.Height) }),
                 new D.PresetGeometry(new D.AdjustValueList()) { Preset = D.ShapeTypeValues.Rectangle }),
             textBody);
+    }
+
+    /// <summary>Language tag written on runs that contain Kannada script.</summary>
+    public const string KannadaLanguageTag = "kn-IN";
+
+    /// <summary>Language tag written on all other runs.</summary>
+    public const string DefaultLanguageTag = "en-US";
+
+    /// <summary>Complex-script font used for Kannada runs; ships with Windows 10/11.</summary>
+    public const string KannadaFont = "Nirmala UI";
+
+    /// <summary>
+    /// Run formatting for one script segment. Kannada runs are tagged
+    /// <c>kn-IN</c> and given Nirmala UI as the complex-script font so
+    /// PowerPoint shapes and proofs them as Kannada (spec §9.3).
+    /// </summary>
+    private static D.RunProperties BuildRunProperties(TextElement t, bool isKannada)
+    {
+        var runProps = new D.RunProperties
+        {
+            Language = isKannada ? KannadaLanguageTag : DefaultLanguageTag,
+            FontSize = (int)(t.FontSize * 100),
+            Bold = t.Bold,
+            Italic = t.Italic
+        };
+        // Schema order: solidFill must precede cs.
+        runProps.Append(new D.SolidFill(new D.RgbColorModelHex { Val = t.ColorHex }));
+        if (isKannada)
+            runProps.Append(new D.ComplexScriptFont { Typeface = KannadaFont });
+        return runProps;
     }
 
     /// <summary>Build an Open XML picture shape from an <see cref="ImageElement"/>.</summary>

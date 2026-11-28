@@ -16,10 +16,10 @@ namespace slidecraft.ViewModels;
 /// </summary>
 public partial class MainViewModel : ObservableObject
 {
-    private readonly PptxExportService _exportService = new();
-    private readonly PptxImportService _importService = new();
-    private readonly DialogService _dialogService = new();
+    private readonly IPptxService _pptxService;
+    private readonly IDialogService _dialogService;
     private readonly RelayUndoStack _undoStack = new();
+    private readonly LocalizationService _localization = LocalizationService.Instance;
 
     // ── Observable state ─────────────────────────────────────────────
 
@@ -47,14 +47,19 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Raised to request the view to open the slideshow window.</summary>
     public event Action? SlideshowRequested;
 
-    /// <summary>Request the view to re-render the canvas (callable from outside).</summary>
-    public void RequestCanvasRefresh() => CanvasRefreshRequested?.Invoke();
-
     // ── Constructor ──────────────────────────────────────────────────
 
-    /// <summary>Creates the view model and initialises a new presentation.</summary>
-    public MainViewModel()
+    /// <summary>Creates the view model with the real file and dialog services.</summary>
+    public MainViewModel() : this(new PptxService(), new DialogService()) { }
+
+    /// <summary>Creates the view model with the given services (used by tests to simulate the user).</summary>
+    /// <param name="pptxService">Reads and writes .pptx files.</param>
+    /// <param name="dialogService">Shows file dialogs and message boxes.</param>
+    public MainViewModel(IPptxService pptxService, IDialogService dialogService)
     {
+        _pptxService = pptxService;
+        _dialogService = dialogService;
+        _localization.LanguageChanged += OnLanguageChanged;
         New();
     }
 
@@ -88,7 +93,7 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            var (model, skipped) = _importService.Open(path);
+            var (model, skipped) = _pptxService.Open(path);
             _undoStack.Clear();
             Presentation = model;
             Slides.Clear();
@@ -142,7 +147,7 @@ public partial class MainViewModel : ObservableObject
     {
         try
         {
-            _exportService.Save(Presentation, path);
+            _pptxService.Save(Presentation, path);
             Presentation.FilePath = path;
             IsDirty = false;
             _dialogService.ShowInfo("Msg_SavedOk");
@@ -407,6 +412,47 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Set the selected text element's font size (6–200 pt); other values are ignored.</summary>
+    [RelayCommand]
+    private void SetFontSize(double size)
+    {
+        if (SelectedElement is not { IsText: true } sel) return;
+        if (size < MinFontSize || size > MaxFontSize || Math.Abs(sel.FontSize - size) < 0.01) return;
+        PushUndoSnapshot();
+        sel.FontSize = size;
+        IsDirty = true;
+        CanvasRefreshRequested?.Invoke();
+    }
+
+    /// <summary>Set the selected text element's colour from a six-digit RRGGBB hex string.</summary>
+    [RelayCommand]
+    private void SetColor(string? hex)
+    {
+        if (SelectedElement is not { IsText: true } sel || hex is null) return;
+        if (hex.Equals(sel.ColorHex, StringComparison.OrdinalIgnoreCase)) return;
+        PushUndoSnapshot();
+        sel.ColorHex = hex.ToUpperInvariant();
+        IsDirty = true;
+        CanvasRefreshRequested?.Invoke();
+    }
+
+    /// <summary>Set the current slide's transition.</summary>
+    [RelayCommand]
+    private void SetTransition(TransitionType transition)
+    {
+        if (CurrentSlide == null || CurrentSlide.Transition == transition) return;
+        PushUndoSnapshot();
+        CurrentSlide.Transition = transition;
+        IsDirty = true;
+        StatusUpdateRequested?.Invoke();
+    }
+
+    /// <summary>Smallest font size accepted by <see cref="SetFontSizeCommand"/>.</summary>
+    public const double MinFontSize = 6;
+
+    /// <summary>Largest font size accepted by <see cref="SetFontSizeCommand"/>.</summary>
+    public const double MaxFontSize = 200;
+
     // ── Slideshow ─────────────────────────────────────────────────────
 
     /// <summary>Start slideshow mode from the current slide.</summary>
@@ -487,11 +533,37 @@ public partial class MainViewModel : ObservableObject
         catch { /* restore failures are non-critical */ }
     }
 
-    /// <summary>Switch UI language (stub — implemented in Phase 2).</summary>
+    // ── Language commands ────────────────────────────────────────────
+
+    /// <summary>Code of the active UI language ("en" or "kn").</summary>
+    public string CurrentLanguage => _localization.CurrentCulture;
+
+    /// <summary>Whether the UI is currently in English (drives the Language menu check mark).</summary>
+    public bool IsEnglish => CurrentLanguage == LocalizationService.English;
+
+    /// <summary>Whether the UI is currently in Kannada (drives the Language menu check mark).</summary>
+    public bool IsKannada => CurrentLanguage == LocalizationService.Kannada;
+
+    /// <summary>Switch the UI language to <paramref name="cultureCode"/> ("en" or "kn").</summary>
     [RelayCommand]
     private void SwitchLanguage(string? cultureCode)
     {
-        // Will be implemented in Phase 2
+        if (cultureCode is null || !LocalizationService.SupportedLanguages.Contains(cultureCode)) return;
+        if (cultureCode == CurrentLanguage) return;
+        _localization.SetLanguage(cultureCode);
+    }
+
+    /// <summary>Toolbar toggle: switch to whichever language is not active.</summary>
+    [RelayCommand]
+    private void ToggleLanguage() => _localization.ToggleLanguage();
+
+    /// <summary>Refresh language-dependent state after the UI language changes.</summary>
+    private void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(CurrentLanguage));
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(IsKannada));
+        StatusUpdateRequested?.Invoke();
     }
 
     // ── Helpers ──────────────────────────────────────────────────────

@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+publish/
+
+# Visual Studio / Rider / VS Code user state
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Test output
+TestResults/
+*.trx
+coverage*.xml
+
+# Temporary files (including PptxExportService's in-progress save files)
+*.tmp
+*.bak
+~$*.pptx
+.~*.pptx.tmp

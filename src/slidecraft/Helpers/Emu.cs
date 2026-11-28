@@ -15,12 +15,6 @@ public static class Emu
     /// <summary>Slide height in points.</summary>
     public const int SlideH = 540;
 
-    /// <summary>Slide width in EMU.</summary>
-    public const long SlideWidthEmu = SlideW * PerPoint;  // 12 192 000
-
-    /// <summary>Slide height in EMU.</summary>
-    public const long SlideHeightEmu = SlideH * PerPoint;  // 6 858 000
-
     /// <summary>Convert points to EMU.</summary>
     public static long ToEmu(double points) => (long)(points * PerPoint);
 

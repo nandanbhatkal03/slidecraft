@@ -1,83 +1,63 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
-
-    <!-- ——— Menu Bar ——— -->
-    <sys:String x:Key="Menu_File">ಕಡತ</sys:String>
-    <sys:String x:Key="Menu_Edit">ಸಂಪಾದಿಸಿ</sys:String>
-    <sys:String x:Key="Menu_Insert">ಸೇರಿಸಿ</sys:String>
-    <sys:String x:Key="Menu_Slideshow">ಸ್ಲೈಡ್‌ಶೋ</sys:String>
-    <sys:String x:Key="Menu_Language">ಭಾಷೆ</sys:String>
-    <sys:String x:Key="Menu_Help">ಸಹಾಯ</sys:String>
-
-    <!-- File menu -->
-    <sys:String x:Key="Cmd_New">ಹೊಸ</sys:String>
-    <sys:String x:Key="Cmd_Open">ತೆರೆ</sys:String>
-    <sys:String x:Key="Cmd_Save">ಉಳಿಸಿ</sys:String>
-    <sys:String x:Key="Cmd_SaveAs">ಹೆಸರಿಟ್ಟು ಉಳಿಸಿ</sys:String>
-    <sys:String x:Key="Cmd_ExportPptx">PPTX ರಫ್ತು</sys:String>
-    <sys:String x:Key="Cmd_Exit">ನಿರ್ಗಮಿಸಿ</sys:String>
-
-    <!-- Edit menu -->
-    <sys:String x:Key="Cmd_Undo">ರದ್ದುಮಾಡಿ</sys:String>
-    <sys:String x:Key="Cmd_Redo">ಮರಳಿ ಮಾಡಿ</sys:String>
-    <sys:String x:Key="Cmd_Delete">ಅಳಿಸಿ</sys:String>
-
-    <!-- Insert menu -->
-    <sys:String x:Key="Cmd_AddSlide">ಸ್ಲೈಡ್ ಸೇರಿಸಿ</sys:String>
-    <sys:String x:Key="Cmd_AddTextBox">ಪಠ್ಯ ಪೆಟ್ಟಿಗೆ</sys:String>
-    <sys:String x:Key="Cmd_AddImage">ಚಿತ್ರ</sys:String>
-    <sys:String x:Key="Cmd_AddShape">ಆಕಾರ</sys:String>
-
-    <!-- Slideshow menu -->
-    <sys:String x:Key="Cmd_StartSlideshow">ಸ್ಲೈಡ್‌ಶೋ ಆರಂಭಿಸಿ</sys:String>
-
-    <!-- Help menu -->
-    <sys:String x:Key="Cmd_About">ಕುರಿತು</sys:String>
-
-    <!-- ——— Toolbar & FormatBar ——— -->
-    <sys:String x:Key="Tool_Bold">ಬೋಲ್ಡ್</sys:String>
-    <sys:String x:Key="Tool_Italic">ಇಟಾಲಿಕ್</sys:String>
-    <sys:String x:Key="Tool_FontSize">ಅಕ್ಷರ ಗಾತ್ರ</sys:String>
-    <sys:String x:Key="Tool_FontColour">ಬಣ್ಣ</sys:String>
-
-    <!-- ——— Slide panel ——— -->
-    <sys:String x:Key="Label_Transition">ಪರಿವರ್ತನೆ:</sys:String>
-    <sys:String x:Key="Transition_None">ಯಾವುದೂ ಇಲ್ಲ</sys:String>
-    <sys:String x:Key="Transition_Fade">ಮಸುಕು</sys:String>
-    <sys:String x:Key="Transition_Push">ತಳ್ಳು</sys:String>
-    <sys:String x:Key="Transition_Wipe">ಒರೆಸು</sys:String>
-
-    <!-- ——— Layout selector ——— -->
-    <sys:String x:Key="Label_Layout">ವಿನ್ಯಾಸ:</sys:String>
-    <sys:String x:Key="Layout_Blank">ಖಾಲಿ</sys:String>
-    <sys:String x:Key="Layout_TitleOnly">ಶೀರ್ಷಿಕೆ ಮಾತ್ರ</sys:String>
-    <sys:String x:Key="Layout_TitleContent">ಶೀರ್ಷಿಕೆ + ವಿಷಯ</sys:String>
-
-    <!-- ——— Status bar ——— -->
-    <sys:String x:Key="Status_SlideCount">ಸ್ಲೈಡ್: {0}/{1}</sys:String>
-    <sys:String x:Key="Status_Ready">ಸಿದ್ಧ</sys:String>
-    <sys:String x:Key="Status_Saved">ಉಳಿಸಲಾಗಿದೆ</sys:String>
-    <sys:String x:Key="Status_Exported">ರಫ್ತಾಗಿದೆ</sys:String>
-
-    <!-- ——— Dialogs & Messages ——— -->
-    <sys:String x:Key="Msg_UnsavedChanges">ಉಳಿಸದ ಬದಲಾವಣೆಗಳಿವೆ. ಮುಂದುವರಿಸುವುದೇ?</sys:String>
-    <sys:String x:Key="Msg_About">slidecraft v1.0\n© 2025</sys:String>
-    <sys:String x:Key="Dlg_OpenTitle">ಕಡತ ತೆರೆ</sys:String>
-    <sys:String x:Key="Dlg_SaveTitle">ಕಡತ ಉಳಿಸಿ</sys:String>
-    <sys:String x:Key="Dlg_ExportTitle">PPTX ರಫ್ತು</sys:String>
-    <sys:String x:Key="Dlg_JsonFilter">JSON ಕಡತಗಳು (*.json)|*.json</sys:String>
-    <sys:String x:Key="AppTitle">slidecraft</sys:String>
-
-    <!-- ——— Additional keys (Phase 1) ——— -->
-    <sys:String x:Key="Cmd_MoveUp">ಮೇಲೆ ಸರಿಸಿ</sys:String>
-    <sys:String x:Key="Cmd_MoveDown">ಕೆಳಗೆ ಸರಿಸಿ</sys:String>
-    <sys:String x:Key="Msg_SaveFailed">ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ</sys:String>
-    <sys:String x:Key="Msg_Confirm">ದೃಢೀಕರಿಸಿ</sys:String>
-    <sys:String x:Key="Dlg_ImageTitle">ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ</sys:String>
-    <sys:String x:Key="Dlg_PptxFilter">PowerPoint ಕಡತಗಳು (*.pptx)|*.pptx</sys:String>
-    <sys:String x:Key="Dlg_ImageFilter">ಚಿತ್ರ ಕಡತಗಳು|*.png;*.jpg;*.jpeg;*.bmp;*.gif</sys:String>
-    <sys:String x:Key="Slideshow_Hint">ಸ್ಲೈಡ್‌ಶೋ ನಿಲ್ಲಿಸಲು Esc ಒತ್ತಿ</sys:String>
-    <sys:String x:Key="Msg_NoSlides">ತೋರಿಸಲು ಸ್ಲೈಡ್‌ಗಳಿಲ್ಲ</sys:String>
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+  <s:String x:Key="AppTitle">ಮಿನಿ ಪವರ್‌ಪಾಯಿಂಟ್</s:String>
+  <s:String x:Key="Menu_File">ಕಡತ</s:String>
+  <s:String x:Key="Menu_Insert">ಸೇರಿಸಿ</s:String>
+  <s:String x:Key="Menu_Slide">ಸ್ಲೈಡ್</s:String>
+  <s:String x:Key="Menu_View">ವೀಕ್ಷಣೆ</s:String>
+  <s:String x:Key="Menu_Language">ಭಾಷೆ</s:String>
+  <s:String x:Key="Cmd_New">ಹೊಸದು</s:String>
+  <s:String x:Key="Cmd_Open">ತೆರೆಯಿರಿ</s:String>
+  <s:String x:Key="Cmd_Save">ಉಳಿಸಿ</s:String>
+  <s:String x:Key="Cmd_SaveAs">ಹೀಗೆ ಉಳಿಸಿ</s:String>
+  <s:String x:Key="Cmd_Exit">ನಿರ್ಗಮಿಸಿ</s:String>
+  <s:String x:Key="Cmd_NewSlide">ಹೊಸ ಸ್ಲೈಡ್</s:String>
+  <s:String x:Key="Cmd_DuplicateSlide">ಸ್ಲೈಡ್ ನಕಲಿಸಿ</s:String>
+  <s:String x:Key="Cmd_DeleteSlide">ಸ್ಲೈಡ್ ಅಳಿಸಿ</s:String>
+  <s:String x:Key="Cmd_MoveUp">ಮೇಲೆ ಸರಿಸಿ</s:String>
+  <s:String x:Key="Cmd_MoveDown">ಕೆಳಗೆ ಸರಿಸಿ</s:String>
+  <s:String x:Key="Cmd_TextBox">ಪಠ್ಯ ಪೆಟ್ಟಿಗೆ</s:String>
+  <s:String x:Key="Cmd_Image">ಚಿತ್ರ</s:String>
+  <s:String x:Key="Cmd_Slideshow">ಸ್ಲೈಡ್‌ಶೋ</s:String>
+  <s:String x:Key="Cmd_Undo">ರದ್ದುಮಾಡಿ</s:String>
+  <s:String x:Key="Cmd_Redo">ಮರಳಿ ಮಾಡಿ</s:String>
+  <s:String x:Key="Fmt_Bold">ದಪ್ಪ</s:String>
+  <s:String x:Key="Fmt_Italic">ಓರೆ</s:String>
+  <s:String x:Key="Fmt_FontSize">ಅಕ್ಷರ ಗಾತ್ರ</s:String>
+  <s:String x:Key="Fmt_Color">ಬಣ್ಣ</s:String>
+  <s:String x:Key="Lbl_Layout">ವಿನ್ಯಾಸ</s:String>
+  <s:String x:Key="Lbl_Transition">ಪರಿವರ್ತನೆ</s:String>
+  <s:String x:Key="Layout_Title">ಶೀರ್ಷಿಕೆ ಸ್ಲೈಡ್</s:String>
+  <s:String x:Key="Layout_TitleContent">ಶೀರ್ಷಿಕೆ ಮತ್ತು ವಿಷಯ</s:String>
+  <s:String x:Key="Layout_Blank">ಖಾಲಿ</s:String>
+  <s:String x:Key="Trans_None">ಯಾವುದೂ ಇಲ್ಲ</s:String>
+  <s:String x:Key="Trans_Fade">ಮಸುಕಾಗಿಸು</s:String>
+  <s:String x:Key="Trans_Push">ತಳ್ಳು</s:String>
+  <s:String x:Key="Trans_Wipe">ಒರೆಸು</s:String>
+  <s:String x:Key="Str_ClickToAddTitle">ಶೀರ್ಷಿಕೆ ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ</s:String>
+  <s:String x:Key="Str_ClickToAddText">ಪಠ್ಯ ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ</s:String>
+  <s:String x:Key="Status_SlideOf">ಸ್ಲೈಡ್ {0} / {1}</s:String>
+  <s:String x:Key="Status_Unsaved">ಉಳಿಸದ ಬದಲಾವಣೆಗಳಿವೆ</s:String>
+  <s:String x:Key="Msg_SavedOk">ಪ್ರಸ್ತುತಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.</s:String>
+  <s:String x:Key="Msg_SaveChanges">ಮುಚ್ಚುವ ಮೊದಲು ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಬೇಕೇ?</s:String>
+  <s:String x:Key="Msg_OpenFailed">ಕಡತವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</s:String>
+  <s:String x:Key="Msg_SkippedElements">ಕೆಲವು ಬೆಂಬಲಿಸದ ಅಂಶಗಳನ್ನು ಬಿಡಲಾಗಿದೆ.</s:String>
+  <s:String x:Key="Msg_SaveFailed">ಕಡತವನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</s:String>
+  <s:String x:Key="Msg_Confirm">ದೃಢೀಕರಿಸಿ</s:String>
+  <s:String x:Key="Dlg_DefaultFileName">ಪ್ರಸ್ತುತಿ.pptx</s:String>
+  <s:String x:Key="Dlg_ImageTitle">ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ</s:String>
+  <s:String x:Key="Dlg_PptxFilter">PowerPoint ಕಡತಗಳು (*.pptx)|*.pptx</s:String>
+  <s:String x:Key="Dlg_ImageFilter">ಚಿತ್ರ ಕಡತಗಳು (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif</s:String>
+  <!-- Phase 2: language toggle and colour names -->
+  <s:String x:Key="Lang_SwitchTo">English</s:String>
+  <s:String x:Key="Lang_SwitchToTooltip">ಇಂಟರ್ಫೇಸ್ ಅನ್ನು ಇಂಗ್ಲಿಷ್‌ಗೆ ಬದಲಿಸಿ</s:String>
+  <s:String x:Key="Color_Black">ಕಪ್ಪು</s:String>
+  <s:String x:Key="Color_Red">ಕೆಂಪು</s:String>
+  <s:String x:Key="Color_Blue">ನೀಲಿ</s:String>
+  <s:String x:Key="Color_Green">ಹಸಿರು</s:String>
+  <s:String x:Key="Color_Orange">ಕಿತ್ತಳೆ</s:String>
+  <s:String x:Key="Color_Purple">ನೇರಳೆ</s:String>
+  <s:String x:Key="Color_Gray">ಬೂದು</s:String>
+  <s:String x:Key="Color_White">ಬಿಳಿ</s:String>
 </ResourceDictionary>
-
