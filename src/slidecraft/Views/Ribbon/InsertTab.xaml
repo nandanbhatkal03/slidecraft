@@ -1,0 +1,75 @@
+<!-- Insert tab: Slides, Tables, Images, Illustrations, Links, Comments, Text, Symbols, Media. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.InsertTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_Insert}" KeyTip="N"
+                      ReduceOrder="Media,Symbols,Illustrations,Text,Links,Comments,Tables,Images,Media,Symbols,Illustrations,Text,Links,Comments,Tables,Images,Media,Symbols,Comments,Links,Illustrations,Tables,Text,Images,Slides,Slides,Slides">
+
+    <Fluent:RibbonGroupBox x:Name="Slides" Header="{DynamicResource Grp_Slides}" h:RibbonIcon.Glyph="E8A5">
+        <Fluent:SplitButton Header="{DynamicResource Cmd_NewSlide}" h:RibbonIcon.Glyph="E8A5"
+                            Command="{Binding AddSlideCommand}" CommandParameter="TitleContent" ToolTip="{DynamicResource Cmd_NewSlide}">
+            <Fluent:Gallery ItemsSource="{Binding LayoutOptions}" MaxItemsInRow="3" Selectable="False"
+                            ItemTemplate="{StaticResource OptionTileTemplate}">
+                <Fluent:Gallery.ItemContainerStyle>
+                    <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
+                        <Setter Property="Command" Value="{Binding DataContext.AddSlideCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
+                        <Setter Property="CommandParameter" Value="{Binding Value}" />
+                    </Style>
+                </Fluent:Gallery.ItemContainerStyle>
+            </Fluent:Gallery>
+        </Fluent:SplitButton>
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Tables" Header="{DynamicResource Grp_Tables}" h:RibbonIcon.Glyph="F0E2">
+        <Fluent:Button Header="{DynamicResource Ins_Table}" h:RibbonIcon.Glyph="F0E2" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Images" Header="{DynamicResource Grp_Images}" h:RibbonIcon.Glyph="EB9F">
+        <Fluent:Button Header="{DynamicResource Cmd_Pictures}" h:RibbonIcon.Glyph="EB9F" Command="{Binding AddImageCommand}"
+                       ToolTip="{DynamicResource Cmd_Pictures}" SizeDefinition="Large,Middle,Small" KeyTip="P" />
+        <Fluent:Button Header="{DynamicResource Ins_Screenshot}" h:RibbonIcon.Glyph="E722" h:Unavailable.Is="True"
+                       SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_PhotoAlbum}" h:RibbonIcon.Glyph="E8B9" h:Unavailable.Is="True"
+                       SizeDefinition="Large,Middle,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Illustrations" Header="{DynamicResource Grp_Illustrations}" h:RibbonIcon.Glyph="F158">
+        <Fluent:Button Header="{DynamicResource Draw_Shapes}" h:RibbonIcon.Glyph="F158" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_Icons}" h:RibbonIcon.Glyph="ED58" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_3DModels}" h:RibbonIcon.Glyph="E81E" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_SmartArt}" h:RibbonIcon.Glyph="E9F9" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_Chart}" h:RibbonIcon.Glyph="E9D2" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Links" Header="{DynamicResource Grp_Links}" h:RibbonIcon.Glyph="E71B">
+        <Fluent:Button Header="{DynamicResource Ins_Link}" h:RibbonIcon.Glyph="E71B" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Ins_Action}" h:RibbonIcon.Glyph="E945" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Comments" Header="{DynamicResource Grp_Comments}" h:RibbonIcon.Glyph="E90A">
+        <Fluent:Button Header="{DynamicResource Ins_Comment}" h:RibbonIcon.Glyph="E90A" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Text" Header="{DynamicResource Grp_Text}" h:RibbonIcon.Glyph="E8D2">
+        <Fluent:Button Header="{DynamicResource Cmd_TextBox}" h:RibbonIcon.Glyph="E8D2" Command="{Binding AddTextBoxCommand}"
+                       ToolTip="{DynamicResource Cmd_TextBox}" SizeDefinition="Large,Middle,Small" KeyTip="X" />
+        <Fluent:Button Header="{DynamicResource Ins_HeaderFooter}" h:RibbonIcon.Glyph="E7C3" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_WordArt}" h:RibbonIcon.Glyph="E8D3" h:Unavailable.Is="True" SizeDefinition="Large,Middle,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_DateTime}" h:RibbonIcon.Glyph="E787" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_SlideNumber}" h:RibbonIcon.Glyph="E8EF" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Ins_Object}" h:RibbonIcon.Glyph="E8A5" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Symbols" Header="{DynamicResource Grp_Symbols}" h:RibbonIcon.Glyph="E8C1">
+        <Fluent:Button Header="{DynamicResource Ins_Equation}" h:RibbonIcon.Glyph="E94E" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Ins_Symbol}" h:RibbonIcon.Glyph="E8C1" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+
+    <Fluent:RibbonGroupBox x:Name="Media" Header="{DynamicResource Grp_Media}" h:RibbonIcon.Glyph="E714">
+        <Fluent:Button Header="{DynamicResource Ins_Video}" h:RibbonIcon.Glyph="E714" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Ins_Audio}" h:RibbonIcon.Glyph="E767" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Ins_ScreenRecording}" h:RibbonIcon.Glyph="E7C8" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

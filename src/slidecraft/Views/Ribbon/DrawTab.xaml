@@ -1,0 +1,21 @@
+<!-- Draw tab: present for PowerPoint parity; inking is not implemented, so every control is unavailable. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.DrawTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_Draw}" KeyTip="JI">
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_DrawingTools}" h:RibbonIcon.Glyph="EE56">
+        <Fluent:Button Header="{DynamicResource Draw_Pen}" h:RibbonIcon.Glyph="EE56" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Draw_Pencil}" h:RibbonIcon.Glyph="ED63" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Draw_Highlighter}" h:RibbonIcon.Glyph="E7E6" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Draw_Eraser}" h:RibbonIcon.Glyph="E75C" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Convert}" h:RibbonIcon.Glyph="F158">
+        <Fluent:Button Header="{DynamicResource Draw_InkToShape}" h:RibbonIcon.Glyph="F158" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Draw_InkToMath}" h:RibbonIcon.Glyph="E94E" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Replay}" h:RibbonIcon.Glyph="E768">
+        <Fluent:Button Header="{DynamicResource Draw_InkReplay}" h:RibbonIcon.Glyph="E768" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

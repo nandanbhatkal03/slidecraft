@@ -48,11 +48,11 @@ public sealed class DraggableElement : ContentControl
     public MainViewModel? GetMainViewModel() =>
         Window.GetWindow(this)?.DataContext as MainViewModel;
 
-    /// <summary>Whether this element is currently selected (shows resize handles).</summary>
+    /// <summary>Whether this element is selected; follows <see cref="ElementViewModel.IsSelected"/> (shows resize handles).</summary>
     public bool IsSelected
     {
         get => _isSelected;
-        set
+        private set
         {
             if (_isSelected == value) return;
             _isSelected = value;
@@ -83,6 +83,8 @@ public sealed class DraggableElement : ContentControl
 
         vm.PropertyChanged += OnViewModelPropertyChanged;
 
+        Loaded += (_, _) => IsSelected = ViewModel.IsSelected;
+        Unloaded += (_, _) => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         MouseLeftButtonDown += OnMouseLeftButtonDown;
         MouseLeftButtonUp += OnMouseLeftButtonUp;
         MouseMove += OnMouseMove;
@@ -93,6 +95,9 @@ public sealed class DraggableElement : ContentControl
     {
         switch (e.PropertyName)
         {
+            case nameof(ElementViewModel.IsSelected):
+                if (IsLoaded) IsSelected = ViewModel.IsSelected;
+                break;
             case nameof(ElementViewModel.X):
                 Canvas.SetLeft(this, ViewModel.X);
                 break;

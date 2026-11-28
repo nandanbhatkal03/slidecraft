@@ -1,0 +1,28 @@
+<!-- Animations tab: present for PowerPoint parity; animations are not implemented, so every control is unavailable. -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.AnimationsTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_Animations}" KeyTip="A">
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Preview}" h:RibbonIcon.Glyph="E7B3">
+        <Fluent:Button Header="{DynamicResource Cmd_Preview}" h:RibbonIcon.Glyph="E7B3" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Animation}" h:RibbonIcon.Glyph="F4A5">
+        <Fluent:Button Header="{DynamicResource Anim_Animations}" h:RibbonIcon.Glyph="F4A5" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Trans_EffectOptions}" h:RibbonIcon.Glyph="E713" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_AdvancedAnimation}" h:RibbonIcon.Glyph="E8A1">
+        <Fluent:Button Header="{DynamicResource Anim_AddAnimation}" h:RibbonIcon.Glyph="F4A5" h:Unavailable.Is="True" />
+        <Fluent:Button Header="{DynamicResource Anim_AnimationPane}" h:RibbonIcon.Glyph="E8A1" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Anim_Trigger}" h:RibbonIcon.Glyph="E945" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Anim_AnimationPainter}" h:RibbonIcon.Glyph="E771" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Timing}" h:RibbonIcon.Glyph="E916">
+        <Fluent:Button Header="{DynamicResource Tim_Start}" h:RibbonIcon.Glyph="E768" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Tim_Duration}" h:RibbonIcon.Glyph="E916" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Tim_Delay}" h:RibbonIcon.Glyph="E916" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Anim_MoveEarlier}" h:RibbonIcon.Glyph="E74A" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+        <Fluent:Button Header="{DynamicResource Anim_MoveLater}" h:RibbonIcon.Glyph="E74B" h:Unavailable.Is="True" SizeDefinition="Middle,Small,Small" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

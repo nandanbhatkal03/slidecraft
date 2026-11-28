@@ -1,0 +1,24 @@
+<!-- Design tab: Themes and Variants are unavailable; Slide Size offers only Widescreen (16:9). -->
+<Fluent:RibbonTabItem x:Class="slidecraft.Views.Ribbon.DesignTab"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:Fluent="urn:fluent-ribbon"
+                      xmlns:h="clr-namespace:slidecraft.Helpers"
+                      Header="{DynamicResource Tab_Design}" KeyTip="G">
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Themes}" h:RibbonIcon.Glyph="E790">
+        <Fluent:Button Header="{DynamicResource Des_Themes}" h:RibbonIcon.Glyph="E790" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Variants}" h:RibbonIcon.Glyph="E8A9">
+        <Fluent:Button Header="{DynamicResource Des_Variants}" h:RibbonIcon.Glyph="E8A9" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+    <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Customize}" h:RibbonIcon.Glyph="E9A6">
+        <Fluent:DropDownButton Header="{DynamicResource Des_SlideSize}" h:RibbonIcon.Glyph="E9A6"
+                               ToolTip="{DynamicResource Des_SlideSize}" KeyTip="S">
+            <Fluent:MenuItem Header="{DynamicResource Des_Widescreen}" IsCheckable="False"
+                             IsChecked="{Binding IsWidescreen, Mode=OneWay}" Command="{Binding SetWidescreenCommand}" />
+            <Fluent:MenuItem Header="{DynamicResource Des_Standard}" h:Unavailable.Is="True" />
+            <Fluent:MenuItem Header="{DynamicResource Des_CustomSize}" h:Unavailable.Is="True" />
+        </Fluent:DropDownButton>
+        <Fluent:Button Header="{DynamicResource Des_FormatBackground}" h:RibbonIcon.Glyph="E8B9" h:Unavailable.Is="True" />
+    </Fluent:RibbonGroupBox>
+</Fluent:RibbonTabItem>

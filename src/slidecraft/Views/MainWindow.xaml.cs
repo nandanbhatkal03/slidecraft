@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using Fluent;
 using slidecraft.Controls;
@@ -10,12 +9,16 @@ namespace slidecraft.Views;
 
 /// <summary>
 /// Code-behind for the main ribbon window. Handles pure UI concerns only:
-/// drawing the editable canvas, element selection, showing or hiding the
-/// notes row, keyboard handling for the title-bar search, and the save
-/// prompt on close. All document changes go through <see cref="MainViewModel"/>.
+/// building the editable canvas, mouse selection, fitting the zoom to the
+/// window, playing a transition preview, showing or hiding the notes row,
+/// keyboard handling for the title-bar search, and the close prompt.
+/// All document changes go through <see cref="MainViewModel"/>.
 /// </summary>
 public partial class MainWindow : RibbonWindow
 {
+    /// <summary>Space kept around the slide when fitting it to the window (points, both sides).</summary>
+    private const double FitMargin = 56;
+
     private readonly MainViewModel _viewModel;
     private GridLength _notesHeight = new(90);
 
@@ -29,6 +32,7 @@ public partial class MainWindow : RibbonWindow
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.CanvasRefreshRequested += RenderCanvas;
         viewModel.SlideshowRequested += OnSlideshowRequested;
+        viewModel.TransitionPreviewRequested += t => TransitionAnimator.Play(SlideCanvas, t);
 
         RenderCanvas();
         ApplyNotesVisibility();
@@ -41,66 +45,60 @@ public partial class MainWindow : RibbonWindow
         switch (e.PropertyName)
         {
             case nameof(MainViewModel.CurrentSlide):
+                TransitionAnimator.Reset(SlideCanvas);
                 RenderCanvas();
                 break;
             case nameof(MainViewModel.IsNotesPaneVisible):
                 ApplyNotesVisibility();
                 break;
+            case nameof(MainViewModel.IsFitToWindow):
+                FitZoomToWindow();
+                break;
         }
     }
 
-    // ── Canvas rendering ─────────────────────────────────────────────
+    // ── Canvas rendering and selection ───────────────────────────────
 
-    /// <summary>Re-create the editable visuals for the current slide, keeping the selection.</summary>
+    /// <summary>Re-create the editable visuals for the current slide.</summary>
     private void RenderCanvas()
     {
         SlideCanvas.Children.Clear();
         var slide = _viewModel.CurrentSlide;
         if (slide == null) return;
 
-        DraggableElement? toSelect = null;
         foreach (var element in slide.Elements)
         {
             var draggable = new DraggableElement(element);
             draggable.Selected += OnElementSelected;
-            draggable.DeleteRequested += OnElementDeleteRequested;
+            draggable.DeleteRequested += _ => _viewModel.DeleteElementCommand.Execute(null);
             draggable.Modified += () => _viewModel.IsDirty = true;
             SlideCanvas.Children.Add(draggable);
-            if (element == _viewModel.SelectedElement) toSelect = draggable;
         }
-
-        if (toSelect != null) toSelect.IsSelected = true;
     }
 
-    /// <summary>Select the clicked element and deselect the rest.</summary>
-    private void OnElementSelected(DraggableElement element)
-    {
-        foreach (var child in SlideCanvas.Children)
-        {
-            if (child is DraggableElement de && de != element)
-                de.IsSelected = false;
-        }
-        element.IsSelected = true;
-        _viewModel.SelectedElement = element.ViewModel;
-    }
-
-    /// <summary>Delete key on a selected element.</summary>
-    private void OnElementDeleteRequested(DraggableElement element)
-    {
-        _viewModel.SelectedElement = element.ViewModel;
-        _viewModel.DeleteElementCommand.Execute(null);
-    }
+    /// <summary>Click selects the element; Ctrl+click adds it to (or removes it from) the selection.</summary>
+    private void OnElementSelected(DraggableElement element) =>
+        _viewModel.SelectElement(element.ViewModel, add: Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
 
     /// <summary>A click on empty canvas clears the selection.</summary>
     private void OnCanvasMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource != SlideCanvas) return;
-        foreach (var child in SlideCanvas.Children)
-        {
-            if (child is DraggableElement de) de.IsSelected = false;
-        }
         _viewModel.SelectedElement = null;
         SlideCanvas.Focus();
+    }
+
+    // ── Zoom ─────────────────────────────────────────────────────────
+
+    private void OnCanvasAreaSizeChanged(object sender, SizeChangedEventArgs e) => FitZoomToWindow();
+
+    /// <summary>While Fit to Window is on, tell the view model the zoom that makes the slide fit.</summary>
+    private void FitZoomToWindow()
+    {
+        if (!_viewModel.IsFitToWindow || CanvasScroller.ActualWidth <= 0) return;
+        var scale = Math.Min((CanvasScroller.ActualWidth - FitMargin) / SlideFrame.Width,
+                             (CanvasScroller.ActualHeight - FitMargin) / SlideFrame.Height);
+        _viewModel.UpdateFitZoom((int)Math.Floor(Math.Max(scale, 0) * 100));
     }
 
     // ── Notes pane ───────────────────────────────────────────────────
@@ -121,6 +119,15 @@ public partial class MainWindow : RibbonWindow
             NotesSplitter.Visibility = Visibility.Collapsed;
             NotesBox.Visibility = Visibility.Collapsed;
         }
+    }
+
+    // ── Slide sorter ─────────────────────────────────────────────────
+
+    /// <summary>Double-clicking a slide in the sorter opens it in Normal view.</summary>
+    private void OnSorterDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is FrameworkElement { DataContext: SlideViewModel })
+            _viewModel.SetViewCommand.Execute(EditorView.Normal);
     }
 
     // ── Title-bar search ─────────────────────────────────────────────

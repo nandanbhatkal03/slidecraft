@@ -45,6 +45,29 @@ public partial class MainViewModel
                 e.IsSelected = false;
     }
 
+    /// <summary>
+    /// Select an element clicked on the canvas. With <paramref name="add"/>
+    /// (Ctrl+click) the element is added to, or removed from, the selection.
+    /// </summary>
+    public void SelectElement(ElementViewModel element, bool add)
+    {
+        if (!add)
+        {
+            SelectedElement = element;
+            return;
+        }
+        if (!element.IsSelected)
+        {
+            element.IsSelected = true;
+            SelectedElement = element;
+            return;
+        }
+        element.IsSelected = false;
+        if (SelectedElement == element)
+            SelectedElement = SelectedElements.FirstOrDefault(); // null clears everything, which is right when none remain
+        NotifyFormatState();
+    }
+
     /// <summary>Select every element on the current slide (Ctrl+A).</summary>
     [RelayCommand]
     private void SelectAll()

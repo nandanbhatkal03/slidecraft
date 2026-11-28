@@ -3,8 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:Fluent="urn:fluent-ribbon"
         xmlns:h="clr-namespace:slidecraft.Helpers"
-        xmlns:models="clr-namespace:slidecraft.Models"
+        xmlns:controls="clr-namespace:slidecraft.Controls"
+        xmlns:ribbon="clr-namespace:slidecraft.Views.Ribbon"
         xmlns:services="clr-namespace:slidecraft.Services"
+        xmlns:m="clr-namespace:slidecraft.Models"
+        xmlns:vm="clr-namespace:slidecraft.ViewModels"
         Title="{Binding WindowTitle}"
         Height="760" Width="1280"
         MinHeight="520" MinWidth="760"
@@ -25,14 +28,28 @@
         <KeyBinding Key="M" Modifiers="Ctrl" Command="{Binding AddSlideCommand}" CommandParameter="TitleContent" />
         <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="X" Modifiers="Ctrl" Command="{Binding CutCommand}" />
+        <KeyBinding Key="C" Modifiers="Ctrl" Command="{Binding CopyCommand}" />
+        <KeyBinding Key="V" Modifiers="Ctrl" Command="{Binding PasteCommand}" />
+        <KeyBinding Key="A" Modifiers="Ctrl" Command="{Binding SelectAllCommand}" />
         <KeyBinding Key="B" Modifiers="Ctrl" Command="{Binding ToggleBoldCommand}" />
         <KeyBinding Key="I" Modifiers="Ctrl" Command="{Binding ToggleItalicCommand}" />
+        <KeyBinding Key="U" Modifiers="Ctrl" Command="{Binding ToggleUnderlineCommand}" />
+        <KeyBinding Key="OemPeriod" Modifiers="Ctrl+Shift" Command="{Binding IncreaseFontSizeCommand}" />
+        <KeyBinding Key="OemComma" Modifiers="Ctrl+Shift" Command="{Binding DecreaseFontSizeCommand}" />
+        <KeyBinding Key="Space" Modifiers="Ctrl" Command="{Binding ClearFormattingCommand}" />
+        <KeyBinding Key="L" Modifiers="Ctrl" Command="{Binding SetAlignmentCommand}" CommandParameter="{x:Static m:TextAlign.Left}" />
+        <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding SetAlignmentCommand}" CommandParameter="{x:Static m:TextAlign.Center}" />
+        <KeyBinding Key="R" Modifiers="Ctrl" Command="{Binding SetAlignmentCommand}" CommandParameter="{x:Static m:TextAlign.Right}" />
+        <KeyBinding Key="J" Modifiers="Ctrl" Command="{Binding SetAlignmentCommand}" CommandParameter="{x:Static m:TextAlign.Justify}" />
+        <KeyBinding Key="F" Modifiers="Ctrl" Command="{Binding ShowFindCommand}" />
+        <KeyBinding Key="H" Modifiers="Ctrl" Command="{Binding ShowReplaceCommand}" />
         <KeyBinding Key="F5" Command="{Binding StartSlideshowCommand}" />
         <KeyBinding Key="F5" Modifiers="Shift" Command="{Binding StartSlideshowFromCurrentCommand}" />
         <KeyBinding Key="Delete" Command="{Binding DeleteElementCommand}" />
     </Window.InputBindings>
 
-    <!-- ═══════════ Title bar: command search (centre-right) ═══════════ -->
+    <!-- ═══════════ Title bar: command search (centre-right, Alt+Q) ═══════════ -->
     <Fluent:RibbonWindow.WindowCommands>
         <Fluent:WindowCommands>
             <Grid Width="360" Margin="0,0,48,0" VerticalAlignment="Center">
@@ -72,49 +89,36 @@
         <Fluent:Ribbon x:Name="Ribbon" DockPanel.Dock="Top" CanCustomizeRibbon="False"
                        CanCustomizeQuickAccessToolBar="False" IsQuickAccessToolBarMenuDropDownVisible="False">
 
-            <!-- File tab (Backstage) -->
+            <!-- File tab (Backstage, left rail) -->
             <Fluent:Ribbon.Menu>
-                <Fluent:Backstage x:Name="FileBackstage" Header="{DynamicResource Tab_File}">
+                <Fluent:Backstage x:Name="FileBackstage" Header="{DynamicResource Tab_File}" KeyTip="F">
                     <Fluent:BackstageTabControl>
-                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Home}">
+                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Home}" h:RibbonIcon.Glyph="E80F">
                             <StackPanel Margin="32,24">
                                 <TextBlock Text="{DynamicResource Bs_Welcome}" FontSize="26" Margin="0,0,0,18" />
                                 <Fluent:Button Header="{DynamicResource Bs_BlankPresentation}" Command="{Binding NewCommand}"
-                                               LargeIcon="{h:Glyph E8A5, Size=32}" Size="Large" HorizontalAlignment="Left" />
+                                               h:RibbonIcon.Glyph="E8A5" Size="Large" HorizontalAlignment="Left" />
                                 <TextBlock Text="{DynamicResource Bs_Recent}" FontSize="18" Margin="0,24,0,8" />
-                                <ItemsControl ItemsSource="{Binding RecentFiles}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Fluent:Button Header="{Binding}" Icon="{h:Glyph E8A5}" Size="Middle"
-                                                           Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=Fluent:Backstage}}"
-                                                           CommandParameter="{Binding}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding RecentFiles}" ItemTemplate="{StaticResource RecentFileTemplate}" />
                             </StackPanel>
                         </Fluent:BackstageTabItem>
-                        <Fluent:Button Header="{DynamicResource Cmd_New}" Command="{Binding NewCommand}" Icon="{h:Glyph E8A5}" />
-                        <Fluent:BackstageTabItem Header="{DynamicResource Cmd_Open}">
+                        <Fluent:Button Header="{DynamicResource Cmd_New}" Command="{Binding NewCommand}" h:RibbonIcon.Glyph="E8A5" />
+                        <Fluent:BackstageTabItem Header="{DynamicResource Cmd_Open}" h:RibbonIcon.Glyph="E838">
                             <StackPanel Margin="32,24">
                                 <TextBlock Text="{DynamicResource Cmd_Open}" FontSize="26" Margin="0,0,0,18" />
                                 <Fluent:Button Header="{DynamicResource Bs_Browse}" Command="{Binding OpenCommand}"
-                                               LargeIcon="{h:Glyph E838, Size=32}" Size="Large" HorizontalAlignment="Left" />
+                                               h:RibbonIcon.Glyph="E838" Size="Large" HorizontalAlignment="Left" />
                                 <TextBlock Text="{DynamicResource Bs_Recent}" FontSize="18" Margin="0,24,0,8" />
-                                <ItemsControl ItemsSource="{Binding RecentFiles}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Fluent:Button Header="{Binding}" Icon="{h:Glyph E8A5}" Size="Middle"
-                                                           Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=Fluent:Backstage}}"
-                                                           CommandParameter="{Binding}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding RecentFiles}" ItemTemplate="{StaticResource RecentFileTemplate}" />
                             </StackPanel>
                         </Fluent:BackstageTabItem>
-                        <Fluent:Button Header="{DynamicResource Cmd_Save}" Command="{Binding SaveCommand}" Icon="{h:Glyph E74E}" />
-                        <Fluent:Button Header="{DynamicResource Cmd_SaveAs}" Command="{Binding SaveAsCommand}" Icon="{h:Glyph E792}" />
-                        <Fluent:Button Header="{DynamicResource Cmd_Close}" Command="{Binding NewCommand}" Icon="{h:Glyph E711}" />
-                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Options}">
+                        <Fluent:Button Header="{DynamicResource Cmd_Save}" Command="{Binding SaveCommand}" h:RibbonIcon.Glyph="E74E" />
+                        <Fluent:Button Header="{DynamicResource Cmd_SaveAs}" Command="{Binding SaveAsCommand}" h:RibbonIcon.Glyph="E792" />
+                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Print}" h:Unavailable.Is="True" />
+                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Share}" h:Unavailable.Is="True" />
+                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Export}" h:Unavailable.Is="True" />
+                        <Fluent:Button Header="{DynamicResource Cmd_Close}" Command="{Binding NewCommand}" h:RibbonIcon.Glyph="E711" />
+                        <Fluent:BackstageTabItem Header="{DynamicResource Bs_Options}" h:RibbonIcon.Glyph="E713">
                             <StackPanel Margin="32,24">
                                 <TextBlock Text="{DynamicResource Bs_Options}" FontSize="26" Margin="0,0,0,18" />
                                 <TextBlock Text="{DynamicResource Opt_Language}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
@@ -143,114 +147,35 @@
             <!-- Quick Access Toolbar: Save, Undo, Redo, Start From Beginning -->
             <Fluent:Ribbon.QuickAccessItems>
                 <Fluent:QuickAccessMenuItem IsChecked="True">
-                    <Fluent:Button Header="{DynamicResource Cmd_Save}" Command="{Binding SaveCommand}" Icon="{h:Glyph E74E}" />
+                    <Fluent:Button Header="{DynamicResource Cmd_Save}" Command="{Binding SaveCommand}" h:RibbonIcon.Glyph="E74E" />
                 </Fluent:QuickAccessMenuItem>
                 <Fluent:QuickAccessMenuItem IsChecked="True">
-                    <Fluent:Button Header="{DynamicResource Cmd_Undo}" Command="{Binding UndoCommand}" Icon="{h:Glyph E7A7}" />
+                    <Fluent:Button Header="{DynamicResource Cmd_Undo}" Command="{Binding UndoCommand}" h:RibbonIcon.Glyph="E7A7" />
                 </Fluent:QuickAccessMenuItem>
                 <Fluent:QuickAccessMenuItem IsChecked="True">
-                    <Fluent:Button Header="{DynamicResource Cmd_Redo}" Command="{Binding RedoCommand}" Icon="{h:Glyph E7A6}" />
+                    <Fluent:Button Header="{DynamicResource Cmd_Redo}" Command="{Binding RedoCommand}" h:RibbonIcon.Glyph="E7A6" />
                 </Fluent:QuickAccessMenuItem>
                 <Fluent:QuickAccessMenuItem IsChecked="True">
-                    <Fluent:Button Header="{DynamicResource Cmd_FromBeginning}" Command="{Binding StartSlideshowCommand}" Icon="{h:Glyph E7F4}" />
+                    <Fluent:Button Header="{DynamicResource Cmd_FromBeginning}" Command="{Binding StartSlideshowCommand}" h:RibbonIcon.Glyph="E786" />
                 </Fluent:QuickAccessMenuItem>
             </Fluent:Ribbon.QuickAccessItems>
 
-            <!-- Home -->
-            <Fluent:RibbonTabItem Header="{DynamicResource Tab_Home}">
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Slides}">
-                    <Fluent:SplitButton Header="{DynamicResource Cmd_NewSlide}" LargeIcon="{h:Glyph E8A5, Size=32}"
-                                        Command="{Binding AddSlideCommand}" CommandParameter="TitleContent">
-                        <Fluent:Gallery ItemsSource="{Binding LayoutOptions}" MaxItemsInRow="3" Selectable="False"
-                                        ItemTemplate="{StaticResource OptionTileTemplate}">
-                            <Fluent:Gallery.ItemContainerStyle>
-                                <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
-                                    <Setter Property="Command" Value="{Binding DataContext.AddSlideCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
-                                    <Setter Property="CommandParameter" Value="{Binding Value}" />
-                                </Style>
-                            </Fluent:Gallery.ItemContainerStyle>
-                        </Fluent:Gallery>
-                    </Fluent:SplitButton>
-                    <Fluent:DropDownButton Header="{DynamicResource Lbl_Layout}" Icon="{h:Glyph E80A}" Size="Middle">
-                        <Fluent:Gallery ItemsSource="{Binding LayoutOptions}" MaxItemsInRow="3" Selectable="False"
-                                        ItemTemplate="{StaticResource OptionTileTemplate}">
-                            <Fluent:Gallery.ItemContainerStyle>
-                                <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
-                                    <Setter Property="Command" Value="{Binding DataContext.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
-                                    <Setter Property="CommandParameter" Value="{Binding Value}" />
-                                </Style>
-                            </Fluent:Gallery.ItemContainerStyle>
-                        </Fluent:Gallery>
-                    </Fluent:DropDownButton>
-                    <Fluent:Button Header="{DynamicResource Cmd_DuplicateSlide}" Icon="{h:Glyph E8C8}" Size="Middle"
-                                   Command="{Binding DuplicateSlideCommand}" />
-                    <Fluent:Button Header="{DynamicResource Cmd_DeleteSlide}" Icon="{h:Glyph E74D}" Size="Middle"
-                                   Command="{Binding DeleteSlideCommand}" />
-                </Fluent:RibbonGroupBox>
-
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Font}">
-                    <Fluent:ComboBox IsEditable="True" Width="64" ItemsSource="{Binding FontSizeChoices}"
-                                     Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}"
-                                     ToolTip="{DynamicResource Fmt_FontSize}" IsEnabled="{Binding HasTextSelection}" />
-                    <Fluent:ToggleButton Icon="{h:Glyph E8DD}" Size="Small" ToolTip="{DynamicResource Fmt_Bold}"
-                                         IsChecked="{Binding SelectedElement.Bold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}" />
-                    <Fluent:ToggleButton Icon="{h:Glyph E8DB}" Size="Small" ToolTip="{DynamicResource Fmt_Italic}"
-                                         IsChecked="{Binding SelectedElement.Italic, Mode=OneWay}" Command="{Binding ToggleItalicCommand}" />
-                    <Fluent:DropDownButton Icon="{h:Glyph E8D3}" Size="Small" ToolTip="{DynamicResource Fmt_Color}">
-                        <Fluent:Gallery ItemsSource="{Binding ColorPalette}" MaxItemsInRow="1" Selectable="False"
-                                        ItemTemplate="{StaticResource ColorSwatchTemplate}">
-                            <Fluent:Gallery.ItemContainerStyle>
-                                <Style TargetType="Fluent:GalleryItem" BasedOn="{StaticResource {x:Type Fluent:GalleryItem}}">
-                                    <Setter Property="Command" Value="{Binding DataContext.SetColorCommand, RelativeSource={RelativeSource AncestorType=Fluent:Ribbon}}" />
-                                    <Setter Property="CommandParameter" Value="{Binding Value}" />
-                                </Style>
-                            </Fluent:Gallery.ItemContainerStyle>
-                        </Fluent:Gallery>
-                    </Fluent:DropDownButton>
-                </Fluent:RibbonGroupBox>
-            </Fluent:RibbonTabItem>
-
-            <!-- Insert -->
-            <Fluent:RibbonTabItem Header="{DynamicResource Tab_Insert}">
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Images}">
-                    <Fluent:Button Header="{DynamicResource Cmd_Pictures}" LargeIcon="{h:Glyph EB9F, Size=32}"
-                                   Command="{Binding AddImageCommand}" />
-                </Fluent:RibbonGroupBox>
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Text}">
-                    <Fluent:Button Header="{DynamicResource Cmd_TextBox}" LargeIcon="{h:Glyph E8D2, Size=32}"
-                                   Command="{Binding AddTextBoxCommand}" />
-                </Fluent:RibbonGroupBox>
-            </Fluent:RibbonTabItem>
-
-            <!-- Transitions -->
-            <Fluent:RibbonTabItem Header="{DynamicResource Tab_Transitions}">
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_TransitionToThisSlide}">
-                    <Fluent:InRibbonGallery ItemsSource="{Binding TransitionOptions}" SelectedItem="{Binding CurrentTransition}"
-                                            ItemTemplate="{StaticResource OptionTileTemplate}" MinItemsInRow="2" MaxItemsInRow="4"
-                                            ItemWidth="80" ItemHeight="62" ResizeMode="None" />
-                </Fluent:RibbonGroupBox>
-            </Fluent:RibbonTabItem>
-
-            <!-- Slide Show -->
-            <Fluent:RibbonTabItem Header="{DynamicResource Tab_SlideShow}">
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_StartSlideShow}">
-                    <Fluent:Button Header="{DynamicResource Cmd_FromBeginning}" LargeIcon="{h:Glyph E7F4, Size=32}"
-                                   Command="{Binding StartSlideshowCommand}" />
-                    <Fluent:Button Header="{DynamicResource Cmd_FromCurrent}" LargeIcon="{h:Glyph E768, Size=32}"
-                                   Command="{Binding StartSlideshowFromCurrentCommand}" />
-                </Fluent:RibbonGroupBox>
-            </Fluent:RibbonTabItem>
-
-            <!-- View -->
-            <Fluent:RibbonTabItem Header="{DynamicResource Tab_View}">
-                <Fluent:RibbonGroupBox Header="{DynamicResource Grp_Show}">
-                    <Fluent:CheckBox Header="{DynamicResource Cmd_Notes}" IsChecked="{Binding IsNotesPaneVisible}" />
-                </Fluent:RibbonGroupBox>
-            </Fluent:RibbonTabItem>
+            <!-- Tabs in PowerPoint order -->
+            <ribbon:HomeTab />
+            <ribbon:InsertTab />
+            <ribbon:DrawTab />
+            <ribbon:DesignTab />
+            <ribbon:TransitionsTab />
+            <ribbon:AnimationsTab />
+            <ribbon:SlideShowTab />
+            <ribbon:RecordTab />
+            <ribbon:ReviewTab />
+            <ribbon:ViewTab />
+            <ribbon:HelpTab />
         </Fluent:Ribbon>
 
         <!-- ═══════════════════════════ STATUS BAR ═══════════════════════════ -->
-        <Fluent:StatusBar DockPanel.Dock="Bottom" Background="{DynamicResource App.Brush.Pane}"
+        <Fluent:StatusBar x:Name="AppStatusBar" DockPanel.Dock="Bottom" Background="{DynamicResource App.Brush.Pane}"
                           Foreground="{DynamicResource App.Brush.PaneForeground}"
                           BorderBrush="{DynamicResource App.Brush.Border}" BorderThickness="0,1,0,0">
             <Fluent:StatusBar.Resources>
@@ -266,69 +191,88 @@
                 <TextBlock Text="{Binding LanguageStatusText}" />
             </Fluent:StatusBarItem>
             <Fluent:StatusBarItem HorizontalAlignment="Right" Margin="8,0">
-                <Fluent:ToggleButton Header="{DynamicResource Cmd_Notes}" Icon="{h:Glyph E70B}" Size="Middle"
+                <Fluent:ToggleButton Header="{DynamicResource Cmd_Notes}" h:RibbonIcon.Glyph="E70B" Size="Middle"
                                      IsChecked="{Binding IsNotesPaneVisible}" />
             </Fluent:StatusBarItem>
         </Fluent:StatusBar>
 
         <!-- ═══════════════════════════ MAIN AREA ═══════════════════════════ -->
         <Grid Background="{DynamicResource App.Brush.Workspace}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="210" MinWidth="140" MaxWidth="360" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
 
-            <!-- Thumbnails -->
-            <ListBox x:Name="ThumbnailList" Grid.Column="0"
-                     ItemsSource="{Binding Slides}" SelectedItem="{Binding CurrentSlide}"
-                     ItemContainerStyle="{StaticResource ThumbnailItemStyle}"
-                     Background="{DynamicResource App.Brush.Pane}" BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     AutomationProperties.Name="{DynamicResource Pane_Thumbnails}">
-                <ListBox.ContextMenu>
-                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                        <MenuItem Header="{DynamicResource Cmd_NewSlide}" Command="{Binding AddSlideCommand}" CommandParameter="TitleContent" />
-                        <MenuItem Header="{DynamicResource Cmd_DuplicateSlide}" Command="{Binding DuplicateSlideCommand}" />
-                        <MenuItem Header="{DynamicResource Cmd_DeleteSlide}" Command="{Binding DeleteSlideCommand}" />
-                        <Separator />
-                        <MenuItem Header="{DynamicResource Cmd_MoveUp}" Command="{Binding MoveSlideUpCommand}" />
-                        <MenuItem Header="{DynamicResource Cmd_MoveDown}" Command="{Binding MoveSlideDownCommand}" />
-                    </ContextMenu>
-                </ListBox.ContextMenu>
-            </ListBox>
+            <!-- Normal view: thumbnails | canvas over notes -->
+            <Grid x:Name="NormalView" Visibility="{Binding IsNormalView, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="210" MinWidth="140" MaxWidth="360" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-            <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch"
-                          Background="{DynamicResource App.Brush.Border}" />
+                <ListBox x:Name="ThumbnailList" Grid.Column="0"
+                         ItemsSource="{Binding Slides}" SelectedItem="{Binding CurrentSlide}"
+                         ItemContainerStyle="{StaticResource ThumbnailItemStyle}"
+                         Background="{DynamicResource App.Brush.Pane}" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AutomationProperties.Name="{DynamicResource Pane_Thumbnails}"
+                         ContextMenu="{StaticResource SlideContextMenu}" />
 
-            <!-- Canvas above, notes below -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" MinHeight="120" />
-                    <RowDefinition x:Name="NotesSplitterRow" Height="Auto" />
-                    <RowDefinition x:Name="NotesRow" Height="90" MinHeight="0" />
-                </Grid.RowDefinitions>
+                <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                              Background="{DynamicResource App.Brush.Border}" />
 
-                <Viewbox Grid.Row="0" Stretch="Uniform" Margin="28">
-                    <Border BorderBrush="{DynamicResource App.Brush.Border}" BorderThickness="1"
-                            Background="White" Width="960" Height="540">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="12" ShadowDepth="1" Opacity="0.25" />
-                        </Border.Effect>
-                        <AdornerDecorator>
-                            <Canvas x:Name="SlideCanvas" Width="960" Height="540" ClipToBounds="True"
-                                    Background="White" MouseLeftButtonDown="OnCanvasMouseDown" />
-                        </AdornerDecorator>
-                    </Border>
-                </Viewbox>
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="120" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition x:Name="NotesRow" Height="90" MinHeight="0" />
+                    </Grid.RowDefinitions>
 
-                <GridSplitter x:Name="NotesSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch"
-                              ResizeDirection="Rows" Background="{DynamicResource App.Brush.Border}" />
+                    <!-- Slide canvas: centred, zoomable (View > Zoom, status bar), with optional gridlines -->
+                    <ScrollViewer x:Name="CanvasScroller" Grid.Row="0" HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto" Focusable="False" SizeChanged="OnCanvasAreaSizeChanged">
+                        <Grid x:Name="SlideHost" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid.LayoutTransform>
+                                <ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}" />
+                            </Grid.LayoutTransform>
+                            <Border x:Name="SlideFrame" BorderBrush="{DynamicResource App.Brush.Border}" BorderThickness="1"
+                                    Background="White" Width="962" Height="542">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="12" ShadowDepth="1" Opacity="0.25" />
+                                </Border.Effect>
+                                <AdornerDecorator>
+                                    <Grid>
+                                        <Canvas x:Name="SlideCanvas" Width="960" Height="540" ClipToBounds="True"
+                                                Background="White" Focusable="True" MouseLeftButtonDown="OnCanvasMouseDown" />
+                                        <controls:GridOverlay Width="960" Height="540"
+                                                              Visibility="{Binding IsGridVisible, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                </AdornerDecorator>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
 
-                <TextBox x:Name="NotesBox" Grid.Row="2" Style="{StaticResource NotesBox}"
-                         Text="{Binding CurrentSlide.Notes, UpdateSourceTrigger=PropertyChanged}"
-                         AutomationProperties.Name="{DynamicResource Notes_Placeholder}" />
+                    <GridSplitter x:Name="NotesSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch"
+                                  ResizeDirection="Rows" Background="{DynamicResource App.Brush.Border}" />
+
+                    <TextBox x:Name="NotesBox" Grid.Row="2" Style="{StaticResource NotesBox}"
+                             Text="{Binding CurrentSlide.Notes, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="{DynamicResource Notes_Placeholder}" />
+                </Grid>
             </Grid>
+
+            <!-- Slide Sorter view: all slides in a grid; double-click returns to Normal -->
+            <ListBox x:Name="SorterList" Visibility="{Binding IsSlideSorterView, Converter={StaticResource BoolToVisibility}}"
+                     ItemsSource="{Binding Slides}" SelectedItem="{Binding CurrentSlide}"
+                     ItemContainerStyle="{StaticResource SorterItemStyle}"
+                     Background="{DynamicResource App.Brush.Workspace}" BorderThickness="0" Padding="16"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     AutomationProperties.Name="{DynamicResource View_SlideSorter}"
+                     ContextMenu="{StaticResource SlideContextMenu}"
+                     MouseDoubleClick="OnSorterDoubleClick">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
         </Grid>
     </DockPanel>
 </Fluent:RibbonWindow>
