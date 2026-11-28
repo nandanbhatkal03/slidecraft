@@ -213,7 +213,8 @@
                          Background="{DynamicResource App.Brush.Pane}" BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          AutomationProperties.Name="{DynamicResource Pane_Thumbnails}"
-                         ContextMenu="{StaticResource SlideContextMenu}" />
+                         ContextMenu="{StaticResource SlideContextMenu}"
+                         h:DragReorder.Command="{Binding MoveSlideToCommand}" />
 
                 <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch"
                               Background="{DynamicResource App.Brush.Border}" />
@@ -266,6 +267,7 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      AutomationProperties.Name="{DynamicResource View_SlideSorter}"
                      ContextMenu="{StaticResource SlideContextMenu}"
+                     h:DragReorder.Command="{Binding MoveSlideToCommand}"
                      MouseDoubleClick="OnSorterDoubleClick">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>

@@ -23,6 +23,7 @@ public sealed class RibbonCommandTests
     public RibbonCommandTests()
     {
         _vm = new MainViewModel(new PptxService(), _dialogs, clipboard: _clipboard);
+        _vm.ApplyLayoutCommand.Execute(LayoutFactory.Blank); // new decks start with a Title Slide
     }
 
     private ElementViewModel AddText(string text)

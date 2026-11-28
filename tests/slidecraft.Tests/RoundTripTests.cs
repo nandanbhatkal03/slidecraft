@@ -347,9 +347,10 @@ public sealed class RoundTripTests : IDisposable
         var vm = new MainViewModel(new PptxService(), new DialogService());
         Assert.Single(vm.Slides);
 
-        // Action 1: Add a textbox
+        // Action 1: Add a textbox (a new deck starts with a Title Slide and its two placeholders)
+        var before = vm.CurrentSlide!.Elements.Count;
         vm.AddTextBoxCommand.Execute(null);
-        Assert.Single(vm.CurrentSlide!.Elements);
+        Assert.Equal(before + 1, vm.CurrentSlide!.Elements.Count);
 
         // Action 2: Add another slide
         vm.AddSlideCommand.Execute(null);

@@ -54,7 +54,7 @@ public static class SlideRenderer
                 TextWrapping = TextWrapping.Wrap,
                 Width = element.Width,
                 Height = element.Height,
-                Padding = new Thickness(ElementViewModel.TextInset),
+                Padding = ElementViewModel.TextPadding,
                 VerticalAlignment = element.VerticalAlignmentValue
             }.WrapForAnchor(element);
         }

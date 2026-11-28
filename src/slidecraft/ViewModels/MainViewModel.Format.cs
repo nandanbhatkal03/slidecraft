@@ -20,7 +20,7 @@ public partial class MainViewModel
     public const double MaxFontSize = 400;
 
     /// <summary>Default size for text boxes that are not layout placeholders (as in PowerPoint).</summary>
-    public const double DefaultTextBoxFontSize = 18;
+    public const double DefaultTextBoxFontSize = TextElement.DefaultFontSize;
 
     private static readonly double[] FontSizeSteps =
         { 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96 };

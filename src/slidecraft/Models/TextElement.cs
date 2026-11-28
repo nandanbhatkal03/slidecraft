@@ -39,6 +39,9 @@ public sealed class TextElement : SlideElement
     /// <summary>Default font for titles.</summary>
     public const string DefaultHeadingFont = "Calibri Light";
 
+    /// <summary>Default size for text boxes that are not layout placeholders (PowerPoint's default, 18 pt).</summary>
+    public const double DefaultFontSize = 18;
+
     /// <summary>Default font for body text.</summary>
     public const string DefaultBodyFont = "Calibri";
 }

@@ -275,7 +275,11 @@ public partial class MainViewModel
         e.VerticalAnchor = t.Anchor;
     }
 
-    /// <summary>Move a slide from one position to another (drag-and-drop in the thumbnails or slide sorter).</summary>
+    /// <summary>Drag-and-drop in the thumbnails or slide sorter: move a slide to a new position.</summary>
+    [RelayCommand]
+    private void MoveSlideTo(Helpers.ItemMove move) => MoveSlide(move.From, move.To);
+
+    /// <summary>Move a slide from one position to another (one undo step).</summary>
     public void MoveSlide(int from, int to)
     {
         if (from < 0 || from >= Slides.Count || to < 0 || to >= Slides.Count || from == to) return;

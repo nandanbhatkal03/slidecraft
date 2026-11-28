@@ -5,15 +5,17 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using slidecraft.Services;
 using slidecraft.ViewModels;
 
 namespace slidecraft.Controls;
 
 /// <summary>
-/// A content control placed on the slide canvas that supports click-to-select,
-/// drag-to-move, corner-thumb resize, double-click-to-edit (text), and Delete
-/// key removal. Communicates position/size changes back to
-/// <see cref="ElementViewModel"/>.
+/// An element on the editing canvas. Click selects it (Ctrl+click adds to
+/// the selection), drag moves it, the 8 handles of <see cref="ResizeAdorner"/>
+/// resize it, double-click edits text, and a single click on an empty
+/// placeholder starts typing. Empty placeholders show a dashed outline and
+/// the localized "Click to add …" prompt; they exist only in the editor.
 /// </summary>
 public sealed class DraggableElement : ContentControl
 {
@@ -27,28 +29,32 @@ public sealed class DraggableElement : ContentControl
     private bool _isSelected;
     private ResizeAdorner? _adorner;
 
-    // For text editing
+    private readonly Grid _root = new();
+    private readonly Rectangle _placeholderOutline = new()
+    {
+        Stroke = Brushes.Gray, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 4, 3 },
+        IsHitTestVisible = false
+    };
     private TextBlock? _textBlock;
     private TextBox? _editBox;
     private bool _isEditing;
 
-    /// <summary>Raised when this element is clicked/selected.</summary>
+    /// <summary>Raised when this element is clicked.</summary>
     public event Action<DraggableElement>? Selected;
 
     /// <summary>Raised when the user presses Delete on a selected element.</summary>
     public event Action<DraggableElement>? DeleteRequested;
 
-    /// <summary>Raised when a property changes that should dirty the presentation.</summary>
+    /// <summary>Raised when the element was moved, resized or edited (marks the deck dirty).</summary>
     public event Action? Modified;
 
-    /// <summary>Allows external adorners to trigger the Modified event.</summary>
+    /// <summary>Allows the adorner to raise <see cref="Modified"/>.</summary>
     public void NotifyModified() => Modified?.Invoke();
 
-    /// <summary>Helper to resolve the MainViewModel from the parent window.</summary>
-    public MainViewModel? GetMainViewModel() =>
-        Window.GetWindow(this)?.DataContext as MainViewModel;
+    /// <summary>The main view model (for undo snapshots), found through the window.</summary>
+    public MainViewModel? GetMainViewModel() => Window.GetWindow(this)?.DataContext as MainViewModel;
 
-    /// <summary>Whether this element is selected; follows <see cref="ElementViewModel.IsSelected"/> (shows resize handles).</summary>
+    /// <summary>Whether the element shows its selection handles; follows <see cref="ElementViewModel.IsSelected"/>.</summary>
     public bool IsSelected
     {
         get => _isSelected;
@@ -56,9 +62,7 @@ public sealed class DraggableElement : ContentControl
         {
             if (_isSelected == value) return;
             _isSelected = value;
-
-            if (value)
-                ShowAdorner();
+            if (value) ShowAdorner();
             else
             {
                 HideAdorner();
@@ -67,24 +71,30 @@ public sealed class DraggableElement : ContentControl
         }
     }
 
-    /// <summary>Creates a draggable element for the given view model.</summary>
+    /// <summary>Creates the control for <paramref name="vm"/>.</summary>
     public DraggableElement(ElementViewModel vm)
     {
         ViewModel = vm;
         DataContext = vm;
         Focusable = true;
+        Background = Brushes.Transparent; // hit-testable everywhere inside the box
 
         Canvas.SetLeft(this, vm.X);
         Canvas.SetTop(this, vm.Y);
         Width = vm.Width;
         Height = vm.Height;
 
-        CreateContent();
+        Content = _root;
+        BuildContent();
 
         vm.PropertyChanged += OnViewModelPropertyChanged;
-
+        LocalizationService.Instance.LanguageChanged += RefreshVisual;
         Loaded += (_, _) => IsSelected = ViewModel.IsSelected;
-        Unloaded += (_, _) => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        Unloaded += (_, _) =>
+        {
+            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            LocalizationService.Instance.LanguageChanged -= RefreshVisual;
+        };
         MouseLeftButtonDown += OnMouseLeftButtonDown;
         MouseLeftButtonUp += OnMouseLeftButtonUp;
         MouseMove += OnMouseMove;
@@ -98,69 +108,50 @@ public sealed class DraggableElement : ContentControl
             case nameof(ElementViewModel.IsSelected):
                 if (IsLoaded) IsSelected = ViewModel.IsSelected;
                 break;
-            case nameof(ElementViewModel.X):
-                Canvas.SetLeft(this, ViewModel.X);
-                break;
-            case nameof(ElementViewModel.Y):
-                Canvas.SetTop(this, ViewModel.Y);
-                break;
-            case nameof(ElementViewModel.Width):
-                Width = ViewModel.Width;
-                break;
-            case nameof(ElementViewModel.Height):
-                Height = ViewModel.Height;
-                break;
-            case nameof(ElementViewModel.Text):
-            case nameof(ElementViewModel.FontSize):
-            case nameof(ElementViewModel.Bold):
-            case nameof(ElementViewModel.Italic):
-            case nameof(ElementViewModel.ColorHex):
-                RefreshVisual();
-                break;
+            case nameof(ElementViewModel.X): Canvas.SetLeft(this, ViewModel.X); break;
+            case nameof(ElementViewModel.Y): Canvas.SetTop(this, ViewModel.Y); break;
+            case nameof(ElementViewModel.Width): Width = ViewModel.Width; break;
+            case nameof(ElementViewModel.Height): Height = ViewModel.Height; break;
+            default: RefreshVisual(); break;
         }
     }
 
-    // ── Content creation ─────────────────────────────────────────────
+    // ── Content ──────────────────────────────────────────────────────
 
-    private void CreateContent()
+    private void BuildContent()
     {
         if (ViewModel.IsText)
         {
-            _textBlock = new TextBlock
-            {
-                Text = ViewModel.Text,
-                FontSize = ViewModel.FontSize,
-                FontWeight = ViewModel.Bold ? FontWeights.Bold : FontWeights.Normal,
-                FontStyle = ViewModel.Italic ? FontStyles.Italic : FontStyles.Normal,
-                Foreground = BrushFromHex(ViewModel.ColorHex),
-                TextWrapping = TextWrapping.Wrap,
-                IsHitTestVisible = false
-            };
-            Content = _textBlock;
+            _textBlock = new TextBlock { TextWrapping = TextWrapping.Wrap, IsHitTestVisible = false };
+            _root.Children.Add(_placeholderOutline);
+            _root.Children.Add(_textBlock);
+            RefreshVisual();
         }
         else if (ViewModel.IsImage && ViewModel.ImageSource != null)
         {
-            var img = new System.Windows.Controls.Image
-            {
-                Source = ViewModel.ImageSource,
-                Stretch = Stretch.Uniform,
-                IsHitTestVisible = false
-            };
-            Content = img;
+            _root.Children.Add(new Image { Source = ViewModel.ImageSource, Stretch = Stretch.Fill, IsHitTestVisible = false });
         }
     }
 
-    /// <summary>Refresh the visual to match the current ViewModel state.</summary>
+    /// <summary>Show the text (or the grey prompt of an empty placeholder) with the current formatting.</summary>
     public void RefreshVisual()
     {
-        if (_textBlock != null)
-        {
-            _textBlock.Text = ViewModel.Text;
-            _textBlock.FontSize = ViewModel.FontSize;
-            _textBlock.FontWeight = ViewModel.Bold ? FontWeights.Bold : FontWeights.Normal;
-            _textBlock.FontStyle = ViewModel.Italic ? FontStyles.Italic : FontStyles.Normal;
-            _textBlock.Foreground = BrushFromHex(ViewModel.ColorHex);
-        }
+        if (_textBlock is null) return;
+        var vm = ViewModel;
+        var empty = vm.IsEmptyPlaceholder;
+
+        _placeholderOutline.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        _textBlock.Text = empty ? LocalizationService.Instance.Get(vm.PromptKey) : vm.Text;
+        _textBlock.Foreground = empty ? Brushes.Gray : SlideRenderer.BrushFromHex(vm.ColorHex);
+        _textBlock.FontSize = vm.FontSize;
+        _textBlock.FontFamily = vm.FontFamilyValue;
+        _textBlock.FontWeight = vm.Bold ? FontWeights.Bold : FontWeights.Normal;
+        _textBlock.FontStyle = vm.Italic ? FontStyles.Italic : FontStyles.Normal;
+        _textBlock.TextDecorations = empty ? null : vm.TextDecorationsValue;
+        _textBlock.TextAlignment = empty && vm.Alignment == Models.TextAlign.Left && vm.PlaceholderType != Models.PlaceholderType.Body
+            ? TextAlignment.Center : vm.TextAlignmentValue;
+        _textBlock.VerticalAlignment = vm.VerticalAlignmentValue;
+        _textBlock.Padding = ElementViewModel.TextPadding;
     }
 
     // ── Selection adorner ────────────────────────────────────────────
@@ -168,30 +159,28 @@ public sealed class DraggableElement : ContentControl
     private void ShowAdorner()
     {
         var layer = AdornerLayer.GetAdornerLayer(this);
-        if (layer != null && _adorner == null)
-        {
-            _adorner = new ResizeAdorner(this);
-            layer.Add(_adorner);
-        }
+        if (layer == null || _adorner != null) return;
+        _adorner = new ResizeAdorner(this);
+        layer.Add(_adorner);
     }
 
     private void HideAdorner()
     {
-        if (_adorner != null)
-        {
-            var layer = AdornerLayer.GetAdornerLayer(this);
-            layer?.Remove(_adorner);
-            _adorner = null;
-        }
+        if (_adorner == null) return;
+        AdornerLayer.GetAdornerLayer(this)?.Remove(_adorner);
+        _adorner = null;
     }
 
-    // ── Drag to move ─────────────────────────────────────────────────
+    // ── Mouse: select, drag, edit ────────────────────────────────────
 
     private void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        // Double-click to edit text
-        if (e.ClickCount == 2 && ViewModel.IsText && !_isEditing)
+        if (_isEditing) return; // let the text box handle the click
+
+        bool clickToType = ViewModel.IsEmptyPlaceholder && e.ClickCount == 1;
+        if (ViewModel.IsText && (e.ClickCount == 2 || clickToType))
         {
+            Selected?.Invoke(this);
             BeginTextEdit();
             e.Handled = true;
             return;
@@ -199,7 +188,6 @@ public sealed class DraggableElement : ContentControl
 
         Selected?.Invoke(this);
         Focus();
-
         _isDragging = true;
         _dragStart = e.GetPosition(Parent as UIElement);
         _startX = Canvas.GetLeft(this);
@@ -214,12 +202,9 @@ public sealed class DraggableElement : ContentControl
         _isDragging = false;
         ReleaseMouseCapture();
 
-        double finalX = Canvas.GetLeft(this);
-        double finalY = Canvas.GetTop(this);
-
+        double finalX = Canvas.GetLeft(this), finalY = Canvas.GetTop(this);
         if (Math.Abs(finalX - _startX) > 0.5 || Math.Abs(finalY - _startY) > 0.5)
         {
-            // Position changed, push snapshot first
             GetMainViewModel()?.PushUndoSnapshot();
             ViewModel.X = finalX;
             ViewModel.Y = finalY;
@@ -232,21 +217,21 @@ public sealed class DraggableElement : ContentControl
     {
         if (!_isDragging) return;
         var pos = e.GetPosition(Parent as UIElement);
-        var dx = pos.X - _dragStart.X;
-        var dy = pos.Y - _dragStart.Y;
-
-        var newX = Math.Max(0, Math.Min(_startX + dx, 960 - Width));
-        var newY = Math.Max(0, Math.Min(_startY + dy, 540 - Height));
-
+        var newX = Math.Clamp(_startX + pos.X - _dragStart.X, -Width / 2, SlideRenderer.SlideWidth - Width / 2);
+        var newY = Math.Clamp(_startY + pos.Y - _dragStart.Y, -Height / 2, SlideRenderer.SlideHeight - Height / 2);
         Canvas.SetLeft(this, newX);
         Canvas.SetTop(this, newY);
     }
 
-    // ── Delete key ───────────────────────────────────────────────────
-
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Delete && _isSelected && !_isEditing)
+        if (_isEditing && e.Key == Key.Escape)
+        {
+            CommitTextEdit();
+            Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete && _isSelected && !_isEditing)
         {
             DeleteRequested?.Invoke(this);
             e.Handled = true;
@@ -257,237 +242,50 @@ public sealed class DraggableElement : ContentControl
 
     private void BeginTextEdit()
     {
-        if (_isEditing) return;
+        if (_isEditing || _textBlock is null) return;
         _isEditing = true;
-
+        var vm = ViewModel;
         _editBox = new TextBox
         {
-            Text = ViewModel.Text,
-            FontSize = ViewModel.FontSize,
-            FontWeight = ViewModel.Bold ? FontWeights.Bold : FontWeights.Normal,
-            FontStyle = ViewModel.Italic ? FontStyles.Italic : FontStyles.Normal,
-            Foreground = BrushFromHex(ViewModel.ColorHex),
+            Text = vm.Text,
+            FontSize = vm.FontSize,
+            FontFamily = vm.FontFamilyValue,
+            FontWeight = vm.Bold ? FontWeights.Bold : FontWeights.Normal,
+            FontStyle = vm.Italic ? FontStyles.Italic : FontStyles.Normal,
+            TextDecorations = vm.TextDecorationsValue,
+            TextAlignment = vm.TextAlignmentValue,
+            VerticalContentAlignment = vm.VerticalAlignmentValue,
+            Foreground = SlideRenderer.BrushFromHex(vm.ColorHex),
+            CaretBrush = Brushes.Black,
             TextWrapping = TextWrapping.Wrap,
             AcceptsReturn = true,
             BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
-            Padding = new Thickness(0)
+            Padding = ElementViewModel.TextPadding
         };
-        _editBox.LostFocus += (_, _) => CommitTextEdit();
-        Content = _editBox;
+        _editBox.LostKeyboardFocus += (_, _) => CommitTextEdit();
+        _textBlock.Visibility = Visibility.Hidden;
+        _placeholderOutline.Visibility = vm.IsPlaceholder ? Visibility.Visible : Visibility.Collapsed;
+        _root.Children.Add(_editBox);
         _editBox.Focus();
-        _editBox.SelectAll();
+        _editBox.CaretIndex = _editBox.Text.Length;
     }
 
     private void CommitTextEdit()
     {
-        if (!_isEditing || _editBox == null) return;
+        if (!_isEditing || _editBox == null || _textBlock is null) return;
         _isEditing = false;
+        var text = _editBox.Text.Replace("\r\n", "\n");
+        _root.Children.Remove(_editBox);
+        _editBox = null;
+        _textBlock.Visibility = Visibility.Visible;
 
-        if (ViewModel.Text != _editBox.Text)
+        if (ViewModel.Text != text)
         {
             GetMainViewModel()?.PushUndoSnapshot();
-            ViewModel.Text = _editBox.Text;
-            if (_textBlock != null)
-                _textBlock.Text = ViewModel.Text;
+            ViewModel.Text = text;
             Modified?.Invoke();
         }
-
-        Content = _textBlock;
-    }
-
-    // ── Helpers ──────────────────────────────────────────────────────
-
-    private static SolidColorBrush BrushFromHex(string hex)
-    {
-        try
-        {
-            var color = (Color)ColorConverter.ConvertFromString("#" + hex);
-            return new SolidColorBrush(color);
-        }
-        catch
-        {
-            return Brushes.Black;
-        }
-    }
-}
-
-// ═══════════════════════════════════════════════════════════════════════
-// Resize adorner — four corner thumbs for resizing elements
-// ═══════════════════════════════════════════════════════════════════════
-
-/// <summary>
-/// Adorner that draws four small squares at the corners of the adorned
-/// element. Dragging any corner resizes the element.
-/// </summary>
-internal sealed class ResizeAdorner : Adorner
-{
-    private readonly VisualCollection _visuals;
-
-    // Corner thumb visuals
-    private readonly Rectangle _topLeft, _topRight, _bottomLeft, _bottomRight;
-
-    private const double ThumbSize = 8;
-
-    // Drag state
-    private bool _isDragging;
-    private Point _dragStart;
-    private double _origX, _origY, _origW, _origH;
-    private string _activeCorner = "";
-
-    /// <summary>Creates the adorner with four corner handles.</summary>
-    public ResizeAdorner(UIElement adornedElement) : base(adornedElement)
-    {
-        _visuals = new VisualCollection(this);
-
-        _topLeft = MakeThumb("TL");
-        _topRight = MakeThumb("TR");
-        _bottomLeft = MakeThumb("BL");
-        _bottomRight = MakeThumb("BR");
-
-        _visuals.Add(_topLeft);
-        _visuals.Add(_topRight);
-        _visuals.Add(_bottomLeft);
-        _visuals.Add(_bottomRight);
-    }
-
-    private Rectangle MakeThumb(string tag)
-    {
-        var r = new Rectangle
-        {
-            Width = ThumbSize,
-            Height = ThumbSize,
-            Fill = Brushes.White,
-            Stroke = Brushes.DodgerBlue,
-            StrokeThickness = 1.5,
-            Tag = tag,
-            Cursor = tag switch
-            {
-                "TL" => Cursors.SizeNWSE,
-                "TR" => Cursors.SizeNESW,
-                "BL" => Cursors.SizeNESW,
-                "BR" => Cursors.SizeNWSE,
-                _ => Cursors.Arrow
-            }
-        };
-        r.MouseLeftButtonDown += OnThumbMouseDown;
-        r.MouseLeftButtonUp += OnThumbMouseUp;
-        r.MouseMove += OnThumbMouseMove;
-        return r;
-    }
-
-    // ── Thumb drag ───────────────────────────────────────────────────
-
-    private void OnThumbMouseDown(object sender, MouseButtonEventArgs e)
-    {
-        var thumb = (Rectangle)sender;
-        _activeCorner = (string)thumb.Tag;
-        _isDragging = true;
-
-        var el = (DraggableElement)AdornedElement;
-        _origX = Canvas.GetLeft(el);
-        _origY = Canvas.GetTop(el);
-        _origW = el.Width;
-        _origH = el.Height;
-        _dragStart = e.GetPosition(el.Parent as UIElement);
-
-        thumb.CaptureMouse();
-        e.Handled = true;
-    }
-
-    private void OnThumbMouseUp(object sender, MouseButtonEventArgs e)
-    {
-        if (!_isDragging) return;
-        _isDragging = false;
-        var thumb = (Rectangle)sender;
-        thumb.ReleaseMouseCapture();
-
-        var el = (DraggableElement)AdornedElement;
-        double newX = Canvas.GetLeft(el);
-        double newY = Canvas.GetTop(el);
-        double newW = el.Width;
-        double newH = el.Height;
-
-        if (Math.Abs(newX - _origX) > 0.5 || Math.Abs(newY - _origY) > 0.5 ||
-            Math.Abs(newW - _origW) > 0.5 || Math.Abs(newH - _origH) > 0.5)
-        {
-            el.GetMainViewModel()?.PushUndoSnapshot();
-            el.ViewModel.X = newX;
-            el.ViewModel.Y = newY;
-            el.ViewModel.Width = newW;
-            el.ViewModel.Height = newH;
-            el.NotifyModified();
-        }
-        e.Handled = true;
-    }
-
-    private void OnThumbMouseMove(object sender, MouseEventArgs e)
-    {
-        if (!_isDragging) return;
-
-        var el = (DraggableElement)AdornedElement;
-        var pos = e.GetPosition(el.Parent as UIElement);
-        double dx = pos.X - _dragStart.X;
-        double dy = pos.Y - _dragStart.Y;
-
-        const double min = 20;
-
-        switch (_activeCorner)
-        {
-            case "BR":
-                el.Width = Math.Max(min, _origW + dx);
-                el.Height = Math.Max(min, _origH + dy);
-                break;
-            case "BL":
-                el.Width = Math.Max(min, _origW - dx);
-                el.Height = Math.Max(min, _origH + dy);
-                Canvas.SetLeft(el, _origX + (_origW - el.Width));
-                break;
-            case "TR":
-                el.Width = Math.Max(min, _origW + dx);
-                el.Height = Math.Max(min, _origH - dy);
-                Canvas.SetTop(el, _origY + (_origH - el.Height));
-                break;
-            case "TL":
-                el.Width = Math.Max(min, _origW - dx);
-                el.Height = Math.Max(min, _origH - dy);
-                Canvas.SetLeft(el, _origX + (_origW - el.Width));
-                Canvas.SetTop(el, _origY + (_origH - el.Height));
-                break;
-        }
-
-        InvalidateVisual();
-    }
-
-    // ── Layout & rendering ───────────────────────────────────────────
-
-    /// <inheritdoc />
-    protected override int VisualChildrenCount => _visuals.Count;
-
-    /// <inheritdoc />
-    protected override Visual GetVisualChild(int index) => _visuals[index];
-
-    /// <inheritdoc />
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var w = AdornedElement.RenderSize.Width;
-        var h = AdornedElement.RenderSize.Height;
-        double half = ThumbSize / 2;
-
-        _topLeft.Arrange(new Rect(-half, -half, ThumbSize, ThumbSize));
-        _topRight.Arrange(new Rect(w - half, -half, ThumbSize, ThumbSize));
-        _bottomLeft.Arrange(new Rect(-half, h - half, ThumbSize, ThumbSize));
-        _bottomRight.Arrange(new Rect(w - half, h - half, ThumbSize, ThumbSize));
-
-        return finalSize;
-    }
-
-    /// <inheritdoc />
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        // Draw a selection border
-        var pen = new Pen(Brushes.DodgerBlue, 1.5) { DashStyle = DashStyles.Dash };
-        var rect = new Rect(AdornedElement.RenderSize);
-        drawingContext.DrawRectangle(null, pen, rect);
+        RefreshVisual();
     }
 }

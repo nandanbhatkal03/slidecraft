@@ -74,7 +74,7 @@ public static class LayoutFactory
             slide.Elements.Add(Create(template));
     }
 
-    /// <summary>Create a new empty placeholder from a template.</summary>
+    /// <summary>Create a new empty placeholder from a template (shows "Click to add …" in the editor only).</summary>
     public static TextElement Create(PlaceholderTemplate t) => new()
     {
         IsPlaceholder = true,
@@ -84,7 +84,7 @@ public static class LayoutFactory
         FontFamily = t.FontFamily,
         Alignment = t.Alignment,
         VerticalAnchor = t.Anchor,
-        Text = LocalizationService.Instance.Get(PromptKey(t.Type))
+        Text = "" // empty: the editor shows the localized prompt until the user types
     };
 
     /// <summary>Resource key of the prompt shown in an empty placeholder of the given role.</summary>

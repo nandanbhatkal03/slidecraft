@@ -14,8 +14,8 @@ namespace slidecraft.ViewModels;
 /// </summary>
 public partial class ElementViewModel : ObservableObject
 {
-    /// <summary>Inner padding of text boxes in points (PowerPoint uses 7.2 pt left/right, 3.6 pt top/bottom).</summary>
-    public const double TextInset = 4;
+    /// <summary>Inner padding of text boxes in points: PowerPoint's default 7.2 pt left/right, 3.6 pt top/bottom.</summary>
+    public static readonly Thickness TextPadding = new(7.2, 3.6, 7.2, 3.6);
 
     /// <summary>Fallback font for scripts the chosen font cannot show (Kannada).</summary>
     public const string ComplexScriptFallbackFont = "Nirmala UI";

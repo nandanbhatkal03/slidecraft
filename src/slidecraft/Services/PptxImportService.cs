@@ -9,8 +9,9 @@ namespace slidecraft.Services;
 
 /// <summary>
 /// Imports a .pptx file into a <see cref="PresentationModel"/> using the
-/// Open XML SDK. Unsupported shapes (charts, SmartArt, tables) are silently
-/// skipped and their count is returned.
+/// Open XML SDK: text shapes (<see cref="PptxTextReader"/>), pictures,
+/// transitions and speaker notes (<see cref="PptxNotes"/>). Unsupported
+/// shapes (charts, SmartArt, tables, groups) are skipped and counted.
 /// </summary>
 public sealed class PptxImportService
 {
@@ -43,7 +44,7 @@ public sealed class PptxImportService
                     switch (child)
                     {
                         case P.Shape shape:
-                            var textEl = ReadTextShape(shape);
+                            var textEl = PptxTextReader.Read(shape);
                             if (textEl != null)
                                 slideModel.Elements.Add(textEl);
                             else
@@ -71,79 +72,17 @@ public sealed class PptxImportService
                 }
             }
 
-            // Read transition
+            // Read transition, notes and the layout implied by the placeholders
             var transition = slidePart.Slide?.GetFirstChild<P.Transition>();
             if (transition != null)
                 slideModel.Transition = ReadTransition(transition);
+            slideModel.Notes = PptxNotes.Read(slidePart);
+            slideModel.Layout = InferLayout(slideModel, shapeTree);
 
             model.Slides.Add(slideModel);
         }
 
         return (model, skipped);
-    }
-
-    // ── Text shapes ──────────────────────────────────────────────────
-
-    /// <summary>Read a <see cref="P.Shape"/> into a <see cref="TextElement"/>.</summary>
-    private static TextElement? ReadTextShape(P.Shape shape)
-    {
-        var textBody = shape.TextBody;
-        if (textBody == null) return null;
-
-        // Join paragraphs with newline
-        var paragraphs = textBody.Elements<D.Paragraph>().ToList();
-        var text = string.Join("\n",
-            paragraphs.Select(p => string.Concat(p.Elements<D.Run>().Select(r => r.Text?.Text ?? ""))));
-
-        // Read formatting from the first run
-        double fontSize = 24;
-        bool bold = false, italic = false;
-        string colorHex = "000000";
-
-        var firstRun = paragraphs
-            .SelectMany(p => p.Elements<D.Run>())
-            .FirstOrDefault();
-
-        if (firstRun?.RunProperties is { } rp)
-        {
-            if (rp.FontSize is not null)
-                fontSize = rp.FontSize.Value / 100.0;
-            bold = rp.Bold?.Value ?? false;
-            italic = rp.Italic?.Value ?? false;
-
-            var solidFill = rp.GetFirstChild<D.SolidFill>();
-            var rgb = solidFill?.GetFirstChild<D.RgbColorModelHex>();
-            if (rgb?.Val?.Value is string hex)
-                colorHex = hex;
-        }
-
-        // Read position from Transform2D
-        double x = 60, y = 40, w = 840, h = 100; // defaults for shapes with no transform
-        var xfrm = shape.ShapeProperties?.GetFirstChild<D.Transform2D>();
-        if (xfrm != null)
-        {
-            if (xfrm.Offset is { } off)
-            {
-                x = Emu.ToPoints(off.X!.Value);
-                y = Emu.ToPoints(off.Y!.Value);
-            }
-            if (xfrm.Extents is { } ext)
-            {
-                w = Emu.ToPoints(ext.Cx!.Value);
-                h = Emu.ToPoints(ext.Cy!.Value);
-            }
-        }
-
-        return new TextElement
-        {
-            Text = text,
-            FontSize = fontSize,
-            Bold = bold,
-            Italic = italic,
-            ColorHex = colorHex,
-            X = x, Y = y,
-            Width = w, Height = h
-        };
     }
 
     // ── Pictures ─────────────────────────────────────────────────────
@@ -202,6 +141,24 @@ public sealed class PptxImportService
         {
             return null;
         }
+    }
+
+    // ── Layout ───────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Guess the layout from the placeholders found (used by Reset). A centred
+    /// title (ctrTitle) or a subtitle means Title Slide, even when its other
+    /// placeholder was left empty and therefore not saved.
+    /// </summary>
+    private static string InferLayout(SlideModel slide, P.ShapeTree? shapeTree)
+    {
+        var roles = slide.Elements.Select(e => e.PlaceholderType).ToHashSet();
+        var centredTitle = shapeTree?.Elements<P.Shape>().Any(s =>
+            s.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.PlaceholderShape?.Type?.Value
+                == P.PlaceholderValues.CenteredTitle) == true;
+        if (centredTitle || roles.Contains(PlaceholderType.Subtitle)) return LayoutFactory.Title;
+        if (roles.Contains(PlaceholderType.Title) || roles.Contains(PlaceholderType.Body)) return LayoutFactory.TitleContent;
+        return LayoutFactory.Blank;
     }
 
     // ── Transitions ──────────────────────────────────────────────────

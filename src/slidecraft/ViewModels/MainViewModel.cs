@@ -90,7 +90,7 @@ public partial class MainViewModel : ObservableObject
 
     // ── File commands ────────────────────────────────────────────────
 
-    /// <summary>Create a new presentation with one blank slide.</summary>
+    /// <summary>Create a new presentation with one Title Slide.</summary>
     [RelayCommand]
     private void New()
     {
@@ -101,7 +101,7 @@ public partial class MainViewModel : ObservableObject
         Slides.Clear();
         SelectedElement = null;
 
-        AddSlideInternal(null); // always start with one blank slide
+        AddSlideInternal(LayoutFactory.Title); // like PowerPoint: one Title Slide
 
         IsDirty = false;
         StatusUpdateRequested?.Invoke();
