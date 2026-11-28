@@ -52,9 +52,6 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Raised to request the view to re-render the canvas.</summary>
     public event Action? CanvasRefreshRequested;
 
-    /// <summary>Raised to request the view to update the status bar.</summary>
-    public event Action? StatusUpdateRequested;
-
     /// <summary>Raised to request the view to open the slideshow window at the given 0-based slide index.</summary>
     public event Action<int>? SlideshowRequested;
 
@@ -104,7 +101,6 @@ public partial class MainViewModel : ObservableObject
         AddSlideInternal(LayoutFactory.Title); // like PowerPoint: one Title Slide
 
         IsDirty = false;
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Ask for a .pptx file and open it.</summary>
@@ -152,7 +148,6 @@ public partial class MainViewModel : ObservableObject
                 _dialogService.ShowInfo("Msg_SkippedElements");
 
             CanvasRefreshRequested?.Invoke();
-            StatusUpdateRequested?.Invoke();
         }
         catch (Exception ex)
         {
@@ -192,7 +187,6 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(WindowTitle));
             AddRecent(path);
             _dialogService.ShowInfo("Msg_SavedOk");
-            StatusUpdateRequested?.Invoke();
         }
         catch (Exception ex)
         {
@@ -209,7 +203,6 @@ public partial class MainViewModel : ObservableObject
         PushUndoSnapshot();
         AddSlideInternal(layoutKey);
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Internal helper to add a slide without pushing an undo snapshot.</summary>
@@ -261,7 +254,6 @@ public partial class MainViewModel : ObservableObject
         IsDirty = true;
 
         CanvasRefreshRequested?.Invoke();
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Duplicate the current slide.</summary>
@@ -283,7 +275,6 @@ public partial class MainViewModel : ObservableObject
         IsDirty = true;
 
         CanvasRefreshRequested?.Invoke();
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Move the current slide up (earlier) in the list.</summary>
@@ -300,7 +291,6 @@ public partial class MainViewModel : ObservableObject
             (Presentation.Slides[idx - 1], Presentation.Slides[idx]);
         RenumberSlides();
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 
     /// <summary>Move the current slide down (later) in the list.</summary>
@@ -317,7 +307,6 @@ public partial class MainViewModel : ObservableObject
             (Presentation.Slides[idx + 1], Presentation.Slides[idx]);
         RenumberSlides();
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 
     // ── Element commands ─────────────────────────────────────────────
@@ -384,7 +373,6 @@ public partial class MainViewModel : ObservableObject
         CurrentSlide.Transition = transition;
         IsDirty = true;
         OnPropertyChanged(nameof(CurrentTransition));
-        StatusUpdateRequested?.Invoke();
     }
 
 
@@ -473,7 +461,6 @@ public partial class MainViewModel : ObservableObject
             CurrentSlide = Slides.ElementAtOrDefault(Math.Min(keepIndex, Slides.Count - 1));
             IsDirty = true;
             CanvasRefreshRequested?.Invoke();
-            StatusUpdateRequested?.Invoke();
         }
         catch { /* restore failures are non-critical */ }
     }
@@ -513,7 +500,6 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(LanguageStatusText));
         RefreshOptionLabels();
         Palette.Refresh();
-        StatusUpdateRequested?.Invoke();
     }
 
     // ── Helpers ──────────────────────────────────────────────────────

@@ -25,18 +25,19 @@ Every mandatory and optional requirement specified in the assignment brief and d
 
 | # | Requirement / Feature | Category | Status | Implementation Details |
 |---|---|---|:---:|---|
-| **R1** | Create new presentation | Mandatory | ✅ | `MainViewModel.NewCommand`: Prompts to save if dirty, initializes a clean deck with one blank slide. |
+| **R1** | Create new presentation | Mandatory | ✅ | `MainViewModel.NewCommand`: Prompts to save if dirty, then starts a deck with one Title Slide (as PowerPoint does). |
 | **R2** | Add slides | Mandatory | ✅ | `MainViewModel.AddSlideCommand`: Adds slides dynamically, auto-numbering thumbnails. |
 | **R3** | Add text boxes | Mandatory | ✅ | `MainViewModel.AddTextBoxCommand`: Adds draggable, resizable text elements with inline double-click editing. |
 | **R4** | Add images | Mandatory | ✅ | `MainViewModel.AddImageCommand`: Loads PNG, JPG, JPEG, GIF; constrains to 400×300 pt while preserving aspect ratio. |
 | **R5** | Save to `.pptx` | Mandatory | ✅ | `PptxExportService.Save`: Writes valid PresentationML packages with theme, slide master, layout parts, shapes, and pictures. |
 | **R6** | Open existing `.pptx` | Mandatory | ✅ | `PptxImportService.Open`: Imports slides, shapes, text runs, colors, fonts, images, and transitions; safely handles corrupt/unsupported shapes. |
-| **O1** | Slide layouts | Optional | ✅ | `LayoutFactory`: Title Slide (44pt title + 24pt subtitle), Title and Content (36pt title + 24pt body), and Blank slide layouts. |
-| **O2** | Text formatting | Optional | ✅ | `FormatBar` + `TextElement`: Bold toggle, Italic toggle, font size combo (10–72 pt + custom), 8-color palette. |
+| **O1** | Slide layouts | Optional | ✅ | `LayoutFactory`: Title Slide (60 pt title + 24 pt subtitle), Title and Content (44 pt title + 28 pt body) and Blank, at PowerPoint's default positions, with editor-only placeholders and Reset. |
+| **O2** | Text formatting | Optional | ✅ | Home › Font / Paragraph (`MainViewModel.Format`): font, size steps, bold, italic, underline, strikethrough, colour, clear formatting, alignment; vertical anchor per layout. |
 | **O3** | Slide transitions | Optional | ✅ | `SlideModel.Transition`: None, Fade, Push, Wipe selectable per slide and serialized to Open XML `<p:transition>`. |
 | **O4** | Slideshow mode | Optional | ✅ | `SlideshowWindow`: Fullscreen display with arrow keys, Space, PageUp/Down, Home/End, Esc, and transition animations. |
-| **O5** | Slide deck management & Undo/Redo | Optional | ✅ | Duplicate slide, delete slide, reorder slides (Move Up/Down); Memento-based snapshot Undo (Ctrl+Z) and Redo (Ctrl+Y). |
-| **O6** | English ↔ Kannada UI toggle | Optional | ✅ | `LocalizationService`: Dynamic resource dictionaries (`Strings.en.xaml` / `Strings.kn.xaml`) and `Nirmala UI` font rendering. |
+| **O5** | Slide deck management & Undo/Redo | Optional | ✅ | Duplicate, delete, Move Up/Down and drag-to-reorder (thumbnails and Slide Sorter); Memento-based Undo (Ctrl+Z) / Redo (Ctrl+Y). |
+| **O6** | English ↔ Kannada UI toggle | Optional | ✅ | `LocalizationService`: dynamic resource dictionaries (`Strings.en.xaml` / `Strings.kn.xaml`, 286 keys each); File › Options or the status-bar language indicator. |
+| **UI** | PowerPoint-style Fluent interface | Extra | ✅ | Fluent.Ribbon `RibbonWindow`: 12 tabs in PowerPoint order, Backstage, Quick Access Toolbar, command search, light/dark themes, notes pane, status bar with zoom. |
 
 ---
 
@@ -47,14 +48,16 @@ The application strictly follows the **Model-View-ViewModel (MVVM)** design patt
 ```
 ┌────────────────────────────────────────────────────────┐
 │                      Views (WPF)                       │
-│  MainWindow  •  FormatBar  •  SlideshowWindow          │
-│  DraggableElement  •  ResizeAdorner                    │
+│  MainWindow (Fluent RibbonWindow) • Views/Ribbon/*Tab  │
+│  SlideshowWindow • Find/Replace, Zoom, About dialogs   │
+│  DraggableElement • ResizeAdorner • SlidePreview       │
 └───────────────────────────┬────────────────────────────┘
                             │ Data Binding & Commands
 ┌───────────────────────────▼────────────────────────────┐
 │                  ViewModels (MVVM Toolkit)             │
-│  MainViewModel  •  SlideViewModel  •  ElementViewModel │
-│  RelayUndoStack                                        │
+│  MainViewModel (partials: Shell, Elements, Format,     │
+│  View) • SlideViewModel • ElementViewModel             │
+│  CommandPaletteViewModel • FindReplaceViewModel        │
 └───────────────────────────┬────────────────────────────┘
                             │ Domain State
 ┌───────────────────────────▼────────────────────────────┐
@@ -68,6 +71,8 @@ The application strictly follows the **Model-View-ViewModel (MVVM)** design patt
 │  PptxExportService  •  PptxImportService               │
 │  IPptxService → PptxService (Export + Import services) │
 │  IDialogService → DialogService                        │
+│  IClipboardService • ISettingsService • IThemeService  │
+│  Pptx: Template, TextWriter, TextReader, Notes         │
 │  LayoutFactory  •  LocalizationService                 │
 └────────────────────────────────────────────────────────┘
 ```
@@ -138,7 +143,7 @@ The application strictly follows the **Model-View-ViewModel (MVVM)** design patt
 ## 6. Optional Enhancements
 
 - **Slide Layouts**: Factory supporting Title, Title+Content, and Blank slides with localized placeholders.
-- **Text Formatting Bar**: Bold and italic toggles, point-size selection, and 8-color visual palette.
+- **Ribbon Formatting**: Font and Paragraph groups with size steps, underline, strikethrough, colour and alignment.
 - **Per-Slide Transitions**: Fade, Push, and Wipe animations rendered during slideshows and exported into Open XML markup.
 - **Fullscreen Slideshow Mode**: Dedicated borderless presentation window with keyboard navigation (F5, arrows, Space, PageUp/Down, Home/End, Esc) and custom animation effects.
 - **Memento Undo/Redo Engine**: Non-destructive stack enabling unlimited undo and redo across additions, deletions, repositioning, and formatting.
@@ -148,7 +153,7 @@ The application strictly follows the **Model-View-ViewModel (MVVM)** design patt
 
 ## 7. Automated Testing
 
-Three test classes, 41 tests. `RoundTripTests.cs` verifies:
+Seven test classes, 96 tests (plus 7 in the older `MiniPowerPoint.Tests` project). `RoundTripTests.cs` verifies:
 1. **Three-Slide Full Round-Trip**: Validates that text formatting (bold, italic, color, size), embedded PNG image bytes, element dimensions, and slide transitions survive save and reload within a 1.0 pt tolerance.
 2. **Unsupported Shape Tolerance**: Verifies that foreign shapes (such as connectors or diagram frames) are skipped without crashing.
 3. **Open XML Schema Validation**: Uses `OpenXmlValidator` to ensure exported `.pptx` documents contain 0 validation errors against the Microsoft Open XML specification.
@@ -161,12 +166,35 @@ Three test classes, 41 tests. `RoundTripTests.cs` verifies:
 
 `EndToEndTests.cs` drives `MainViewModel` through its commands, with a scripted `IDialogService` standing in for the user. It builds a 3-slide deck (Title layout, formatted text, PNG, Fade/Push/Wipe), saves, reopens and compares every property, with image bytes compared exactly. It also opens PowerPoint-style decks (placeholders, groups, tables, connectors, notes), and checks that corrupt, empty, missing and locked files and cancelled dialogs never crash the app. A save that fails leaves the original file untouched.
 
+`PlaceholderAndNotesTests.cs` checks the layout geometry, that empty placeholders are not exported while filled ones keep their role, round trips of underline, strikethrough, font, every alignment and every vertical anchor, and speaker notes (including Kannada) — each file passing `OpenXmlValidator`. `RibbonCommandTests.cs` and `ShellTests.cs` cover the commands behind the ribbon, the title-bar search, theme persistence and recent files. `ResourceKeyUsageTests.cs` scans the source: every key the code uses exists in both languages, no key is unused, and no XAML label is literal text.
+
+The generated decks were also opened in Microsoft PowerPoint (desktop) through COM automation: no repair prompt, placeholders recognised as title placeholders, speaker notes shown on the notes page.
+
 ---
 
-## 8. Future Work
+## 8. Fluent UI Redesign
+
+The second iteration replaced the menu bar and toolbar with a PowerPoint-style interface built on **Fluent.Ribbon**:
+
+- **Shell**: `RibbonWindow` with Quick Access Toolbar (Save, Undo, Redo, Start From Beginning), centred document title ("Presentation1 - Mini PowerPoint", `*` when unsaved) and a title-bar command search (`CommandPaletteViewModel`) that filters every implemented command by its localized label or key.
+- **Ribbon**: File (Backstage), Home, Insert, Draw, Design, Transitions, Animations, Slide Show, Record, Review, View, Help — one XAML file per tab. Unimplemented PowerPoint features stay in place, disabled, with a localized "Not available in this version" tooltip (`Unavailable` attached property), so the layout matches PowerPoint without buttons that silently do nothing.
+- **Theme**: `ThemeService` generates Fluent light/dark themes at runtime with the accent `#C43E1C`, follows the Windows app-mode setting (including live changes) and persists a manual choice.
+- **Editor**: placeholders with editor-only prompts, 8-handle selection, zoom 10–400 % and Fit to Window, gridlines, transition preview, Slide Sorter, drag-to-reorder, notes pane exported to `.pptx` notes pages.
+
+### Challenges in the redesign
+1. **Ribbon resizing semantics**: In `ReduceOrder`, a plain group name steps the group down one size (Large → Middle → Small → Collapsed) while a name in parentheses scales galleries. Each group therefore appears three times in the order before it collapses into a drop-down.
+2. **Small buttons rendered large**: Fluent sets each control's `Size` from its `SizeDefinition`, overriding `Size="Small"`; the Font and Paragraph rows use `SizeDefinition="Small,Small,Small"`.
+3. **Kannada in the ribbon**: Longer Kannada labels are handled by the same reduce order; verified at 1500 px and 900 px with no clipped group labels (the tab strip scrolls at 900 px, as in Office).
+4. **Notes in Open XML**: PowerPoint needs a notes master before any notes slide. `PptxTemplate` generates one (with its own theme, slide-image and body placeholders); notes slides link to both the slide and the master.
+5. **Placeholders**: Empty placeholders exist only in the editor; filled ones are exported with `<p:ph>` (ctrTitle / title / subTitle / body) so PowerPoint treats them as real placeholders, and the slide layout is inferred again on import for Reset.
+6. **Search box accessibility**: Fluent's title-bar `WindowCommands` hides its children from UI Automation, so the search box is reached with Alt+Q (PowerPoint's own shortcut) rather than tree navigation.
+
+---
+
+## 9. Future Work
 
 - **Vector Shapes**: Support for rectangles, ellipses, arrows, callouts, and connectors.
 - **Tables & Charts**: Native tabular grid editing and chart rendering.
-- **Presenter View & Notes**: Dual-monitor presentation mode with elapsed timer and per-slide speaker notes.
+- **Presenter View**: Dual-monitor presentation mode with elapsed timer and the speaker notes.
 - **Media Playback**: Embedded video and audio element playback.
 - **Export Options**: Exporting slides to PDF, high-resolution PNG images, or animated HTML.

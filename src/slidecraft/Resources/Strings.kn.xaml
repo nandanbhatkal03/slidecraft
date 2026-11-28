@@ -10,14 +10,12 @@
   <s:String x:Key="Cmd_Open">ತೆರೆಯಿರಿ</s:String>
   <s:String x:Key="Cmd_Save">ಉಳಿಸಿ</s:String>
   <s:String x:Key="Cmd_SaveAs">ಹೀಗೆ ಉಳಿಸಿ</s:String>
-  <s:String x:Key="Cmd_Exit">ನಿರ್ಗಮಿಸಿ</s:String>
   <s:String x:Key="Cmd_NewSlide">ಹೊಸ ಸ್ಲೈಡ್</s:String>
   <s:String x:Key="Cmd_DuplicateSlide">ಸ್ಲೈಡ್ ನಕಲಿಸಿ</s:String>
   <s:String x:Key="Cmd_DeleteSlide">ಸ್ಲೈಡ್ ಅಳಿಸಿ</s:String>
   <s:String x:Key="Cmd_MoveUp">ಮೇಲೆ ಸರಿಸಿ</s:String>
   <s:String x:Key="Cmd_MoveDown">ಕೆಳಗೆ ಸರಿಸಿ</s:String>
   <s:String x:Key="Cmd_TextBox">ಪಠ್ಯ ಪೆಟ್ಟಿಗೆ</s:String>
-  <s:String x:Key="Cmd_Image">ಚಿತ್ರ</s:String>
   <s:String x:Key="Cmd_Slideshow">ಸ್ಲೈಡ್‌ಶೋ</s:String>
   <s:String x:Key="Cmd_Undo">ರದ್ದುಮಾಡಿ</s:String>
   <s:String x:Key="Cmd_Redo">ಮರಳಿ ಮಾಡಿ</s:String>
@@ -26,7 +24,6 @@
   <s:String x:Key="Fmt_FontSize">ಅಕ್ಷರ ಗಾತ್ರ</s:String>
   <s:String x:Key="Fmt_Color">ಅಕ್ಷರದ ಬಣ್ಣ</s:String>
   <s:String x:Key="Lbl_Layout">ವಿನ್ಯಾಸ</s:String>
-  <s:String x:Key="Lbl_Transition">ಪರಿವರ್ತನೆ</s:String>
   <s:String x:Key="Layout_Title">ಶೀರ್ಷಿಕೆ ಸ್ಲೈಡ್</s:String>
   <s:String x:Key="Layout_TitleContent">ಶೀರ್ಷಿಕೆ ಮತ್ತು ವಿಷಯ</s:String>
   <s:String x:Key="Layout_Blank">ಖಾಲಿ</s:String>
@@ -37,7 +34,6 @@
   <s:String x:Key="Str_ClickToAddTitle">ಶೀರ್ಷಿಕೆ ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ</s:String>
   <s:String x:Key="Str_ClickToAddText">ಪಠ್ಯ ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ</s:String>
   <s:String x:Key="Status_SlideOf">ಸ್ಲೈಡ್ {0} / {1}</s:String>
-  <s:String x:Key="Status_Unsaved">ಉಳಿಸದ ಬದಲಾವಣೆಗಳಿವೆ</s:String>
   <s:String x:Key="Msg_SavedOk">ಪ್ರಸ್ತುತಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.</s:String>
   <s:String x:Key="Msg_SaveChanges">ಮುಚ್ಚುವ ಮೊದಲು ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಬೇಕೇ?</s:String>
   <s:String x:Key="Msg_OpenFailed">ಕಡತವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</s:String>
@@ -49,8 +45,6 @@
   <s:String x:Key="Dlg_PptxFilter">PowerPoint ಕಡತಗಳು (*.pptx)|*.pptx</s:String>
   <s:String x:Key="Dlg_ImageFilter">ಚಿತ್ರ ಕಡತಗಳು (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif</s:String>
   <!-- Phase 2: language toggle and colour names -->
-  <s:String x:Key="Lang_SwitchTo">English</s:String>
-  <s:String x:Key="Lang_SwitchToTooltip">ಇಂಟರ್ಫೇಸ್ ಅನ್ನು ಇಂಗ್ಲಿಷ್‌ಗೆ ಬದಲಿಸಿ</s:String>
   <s:String x:Key="Color_Black">ಕಪ್ಪು</s:String>
   <s:String x:Key="Color_Red">ಕೆಂಪು</s:String>
   <s:String x:Key="Color_Blue">ನೀಲಿ</s:String>
@@ -211,7 +205,6 @@
   <s:String x:Key="Tim_Sound">ಧ್ವನಿ</s:String>
   <s:String x:Key="Tim_Duration">ಅವಧಿ</s:String>
   <s:String x:Key="Tim_ApplyToAll">ಎಲ್ಲಕ್ಕೂ ಅನ್ವಯಿಸಿ</s:String>
-  <s:String x:Key="Tim_AdvanceSlide">ಸ್ಲೈಡ್ ಮುಂದುವರಿಕೆ</s:String>
   <s:String x:Key="Tim_OnMouseClick">ಮೌಸ್ ಕ್ಲಿಕ್‌ನಲ್ಲಿ</s:String>
   <s:String x:Key="Tim_After">ನಂತರ</s:String>
   <s:String x:Key="Tim_Start">ಪ್ರಾರಂಭ</s:String>

@@ -291,6 +291,5 @@ public partial class MainViewModel
         RenumberSlides();
         CurrentSlide = Slides[to];
         IsDirty = true;
-        StatusUpdateRequested?.Invoke();
     }
 }

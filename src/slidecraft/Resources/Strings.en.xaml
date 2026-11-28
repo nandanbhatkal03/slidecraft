@@ -10,14 +10,12 @@
   <s:String x:Key="Cmd_Open">Open</s:String>
   <s:String x:Key="Cmd_Save">Save</s:String>
   <s:String x:Key="Cmd_SaveAs">Save As</s:String>
-  <s:String x:Key="Cmd_Exit">Exit</s:String>
   <s:String x:Key="Cmd_NewSlide">New Slide</s:String>
   <s:String x:Key="Cmd_DuplicateSlide">Duplicate Slide</s:String>
   <s:String x:Key="Cmd_DeleteSlide">Delete Slide</s:String>
   <s:String x:Key="Cmd_MoveUp">Move Up</s:String>
   <s:String x:Key="Cmd_MoveDown">Move Down</s:String>
   <s:String x:Key="Cmd_TextBox">Text Box</s:String>
-  <s:String x:Key="Cmd_Image">Image</s:String>
   <s:String x:Key="Cmd_Slideshow">Slideshow</s:String>
   <s:String x:Key="Cmd_Undo">Undo</s:String>
   <s:String x:Key="Cmd_Redo">Redo</s:String>
@@ -26,7 +24,6 @@
   <s:String x:Key="Fmt_FontSize">Font Size</s:String>
   <s:String x:Key="Fmt_Color">Font Color</s:String>
   <s:String x:Key="Lbl_Layout">Layout</s:String>
-  <s:String x:Key="Lbl_Transition">Transition</s:String>
   <s:String x:Key="Layout_Title">Title Slide</s:String>
   <s:String x:Key="Layout_TitleContent">Title and Content</s:String>
   <s:String x:Key="Layout_Blank">Blank</s:String>
@@ -37,7 +34,6 @@
   <s:String x:Key="Str_ClickToAddTitle">Click to add title</s:String>
   <s:String x:Key="Str_ClickToAddText">Click to add text</s:String>
   <s:String x:Key="Status_SlideOf">Slide {0} of {1}</s:String>
-  <s:String x:Key="Status_Unsaved">Unsaved changes</s:String>
   <s:String x:Key="Msg_SavedOk">Presentation saved successfully.</s:String>
   <s:String x:Key="Msg_SaveChanges">Save changes before closing?</s:String>
   <s:String x:Key="Msg_OpenFailed">Could not open the file.</s:String>
@@ -49,8 +45,6 @@
   <s:String x:Key="Dlg_PptxFilter">PowerPoint Files (*.pptx)|*.pptx</s:String>
   <s:String x:Key="Dlg_ImageFilter">Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif</s:String>
   <!-- Phase 2: language toggle and colour names -->
-  <s:String x:Key="Lang_SwitchTo">ಕನ್ನಡ</s:String>
-  <s:String x:Key="Lang_SwitchToTooltip">Switch the interface to Kannada</s:String>
   <s:String x:Key="Color_Black">Black</s:String>
   <s:String x:Key="Color_Red">Red</s:String>
   <s:String x:Key="Color_Blue">Blue</s:String>
@@ -211,7 +205,6 @@
   <s:String x:Key="Tim_Sound">Sound</s:String>
   <s:String x:Key="Tim_Duration">Duration</s:String>
   <s:String x:Key="Tim_ApplyToAll">Apply To All</s:String>
-  <s:String x:Key="Tim_AdvanceSlide">Advance Slide</s:String>
   <s:String x:Key="Tim_OnMouseClick">On Mouse Click</s:String>
   <s:String x:Key="Tim_After">After</s:String>
   <s:String x:Key="Tim_Start">Start</s:String>
