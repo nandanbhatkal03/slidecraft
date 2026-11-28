@@ -13,6 +13,7 @@ The application is built on modern .NET technology adhering to industry best pra
 | **Language** | C# 12 / .NET 8 (`net8.0-windows`) | High-performance type system, pattern matching, record types, and modern language productivity. |
 | **GUI Framework** | Windows Presentation Foundation (WPF) | Vector-based resolution-independent rendering, hardware acceleration, flexible data binding, templating, and advanced typography engine supporting Indic scripts (Nirmala UI). |
 | **Open XML Library** | DocumentFormat.OpenXml 3.5.1 (Microsoft Open XML SDK) | Official, MIT-licensed standard library for Office Open XML files (`.pptx`); produces native PowerPoint files without requiring Office interop or installation. |
+| **Ribbon UI** | Fluent.Ribbon 11.0.2 | MIT-licensed WPF implementation of the Office ribbon: RibbonWindow, tabs, groups that collapse on narrow windows, Backstage, Quick Access Toolbar and runtime light/dark themes with a custom accent. |
 | **MVVM Toolkit** | CommunityToolkit.Mvvm 8.4.2 | Official Microsoft-backed MVVM library offering compile-time source generators for properties and commands. |
 | **Unit Testing** | xUnit 2.9 + OpenXmlValidator | Industry-standard unit test runner paired with schema and semantic Open XML validation. |
 
@@ -86,6 +87,11 @@ The application strictly follows the **Model-View-ViewModel (MVVM)** design patt
 - **Round-trip compatibility**: Generated files pass `OpenXmlValidator` with zero errors and were opened by Microsoft PowerPoint (desktop) without a repair prompt; LibreOffice Impress is covered by the manual test checklist.
 - **Only library used for .pptx**: Every read and write of `.pptx` goes through `DocumentFormat.OpenXml`; no Office interop, no other packaging library.
 - **Permissive licensing**: MIT license permits free redistribution in academic and enterprise environments.
+
+### Fluent.Ribbon
+- **Why a library**: An Office-style ribbon is far more than a toolbar: groups shrink step by step as the window narrows, tabs need KeyTips, the File tab opens a full-window Backstage, and the title bar hosts the Quick Access Toolbar. Writing this from scratch in WPF would dwarf the rest of the app.
+- **Why this one**: Fluent.Ribbon is MIT-licensed, maintained, targets `net8.0-windows`, and is the de-facto open-source Office ribbon for WPF. Its theme engine (ControlzEx `ThemeManager`) generates light and dark themes at runtime with any accent colour, used here for the PowerPoint-style `#C43E1C`.
+- **No proprietary assets**: All icons are glyphs from the Windows "Segoe Fluent Icons" font (with "Segoe MDL2 Assets" as fallback); no Microsoft images are copied.
 
 ### CommunityToolkit.Mvvm
 - Modern source generators generate boilerplate property change notifications (`INotifyPropertyChanged`) and command relays (`IRelayCommand`) at compile time.

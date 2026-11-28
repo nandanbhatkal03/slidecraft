@@ -2,11 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
   <s:String x:Key="AppTitle">ಮಿನಿ ಪವರ್‌ಪಾಯಿಂಟ್</s:String>
-  <s:String x:Key="Menu_File">ಕಡತ</s:String>
-  <s:String x:Key="Menu_Insert">ಸೇರಿಸಿ</s:String>
-  <s:String x:Key="Menu_Slide">ಸ್ಲೈಡ್</s:String>
-  <s:String x:Key="Menu_View">ವೀಕ್ಷಣೆ</s:String>
-  <s:String x:Key="Menu_Language">ಭಾಷೆ</s:String>
+  <s:String x:Key="Tab_File">ಕಡತ</s:String>
+  <s:String x:Key="Tab_Insert">ಸೇರಿಸಿ</s:String>
+  <s:String x:Key="Tab_View">ವೀಕ್ಷಣೆ</s:String>
+  <s:String x:Key="Opt_Language">ಭಾಷೆ</s:String>
   <s:String x:Key="Cmd_New">ಹೊಸದು</s:String>
   <s:String x:Key="Cmd_Open">ತೆರೆಯಿರಿ</s:String>
   <s:String x:Key="Cmd_Save">ಉಳಿಸಿ</s:String>
@@ -60,4 +59,41 @@
   <s:String x:Key="Color_Purple">ನೇರಳೆ</s:String>
   <s:String x:Key="Color_Gray">ಬೂದು</s:String>
   <s:String x:Key="Color_White">ಬಿಳಿ</s:String>
+  <!-- Fluent shell: title bar, backstage, options -->
+  <s:String x:Key="Doc_DefaultName">ಪ್ರಸ್ತುತಿ1</s:String>
+  <s:String x:Key="Search_Placeholder">ಹುಡುಕಿ</s:String>
+  <s:String x:Key="Search_NoResults">ಹೊಂದುವ ಆದೇಶಗಳಿಲ್ಲ</s:String>
+  <s:String x:Key="Bs_Home">ಮುಖಪುಟ</s:String>
+  <s:String x:Key="Bs_Welcome">ನಿಮಗೆ ಸ್ವಾಗತ</s:String>
+  <s:String x:Key="Bs_BlankPresentation">ಖಾಲಿ ಪ್ರಸ್ತುತಿ</s:String>
+  <s:String x:Key="Bs_Recent">ಇತ್ತೀಚಿನವು</s:String>
+  <s:String x:Key="Bs_Browse">ಬ್ರೌಸ್ ಮಾಡಿ</s:String>
+  <s:String x:Key="Bs_Options">ಆಯ್ಕೆಗಳು</s:String>
+  <s:String x:Key="Cmd_Close">ಮುಚ್ಚಿ</s:String>
+  <s:String x:Key="Opt_Theme">ಥೀಮ್</s:String>
+  <s:String x:Key="Opt_ThemeSystem">ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್ ಬಳಸಿ</s:String>
+  <s:String x:Key="Opt_ThemeLight">ತಿಳಿ</s:String>
+  <s:String x:Key="Opt_ThemeDark">ಗಾಢ</s:String>
+  <!-- Fluent shell: tabs and groups -->
+  <s:String x:Key="Tab_Home">ಮುಖಪುಟ</s:String>
+  <s:String x:Key="Tab_Transitions">ಪರಿವರ್ತನೆಗಳು</s:String>
+  <s:String x:Key="Tab_SlideShow">ಸ್ಲೈಡ್ ಶೋ</s:String>
+  <s:String x:Key="Grp_Slides">ಸ್ಲೈಡ್‌ಗಳು</s:String>
+  <s:String x:Key="Grp_Font">ಅಕ್ಷರಶೈಲಿ</s:String>
+  <s:String x:Key="Grp_Images">ಚಿತ್ರಗಳು</s:String>
+  <s:String x:Key="Grp_Text">ಪಠ್ಯ</s:String>
+  <s:String x:Key="Grp_TransitionToThisSlide">ಈ ಸ್ಲೈಡ್‌ಗೆ ಪರಿವರ್ತನೆ</s:String>
+  <s:String x:Key="Grp_StartSlideShow">ಸ್ಲೈಡ್ ಶೋ ಪ್ರಾರಂಭಿಸಿ</s:String>
+  <s:String x:Key="Grp_Show">ತೋರಿಸು</s:String>
+  <s:String x:Key="Cmd_Pictures">ಚಿತ್ರಗಳನ್ನು ಸೇರಿಸಿ</s:String>
+  <s:String x:Key="Cmd_FromBeginning">ಆರಂಭದಿಂದ</s:String>
+  <s:String x:Key="Cmd_FromCurrent">ಪ್ರಸ್ತುತ ಸ್ಲೈಡ್‌ನಿಂದ</s:String>
+  <s:String x:Key="Cmd_Notes">ಟಿಪ್ಪಣಿಗಳು</s:String>
+  <!-- Fluent shell: panes and status bar -->
+  <s:String x:Key="Status_Language">ಕನ್ನಡ (ಭಾರತ)</s:String>
+  <s:String x:Key="Pane_Thumbnails">ಸ್ಲೈಡ್ ಕಿರುಚಿತ್ರಗಳು</s:String>
+  <s:String x:Key="Notes_Placeholder">ಟಿಪ್ಪಣಿಗಳನ್ನು ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ</s:String>
+  <s:String x:Key="Str_ClickToAddSubtitle">ಉಪಶೀರ್ಷಿಕೆ ಸೇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ</s:String>
+  <!-- Fluent shell: search tooltip -->
+  <s:String x:Key="Search_Tooltip">ಆದೇಶವನ್ನು ಹುಡುಕಿ (Alt+Q)</s:String>
 </ResourceDictionary>

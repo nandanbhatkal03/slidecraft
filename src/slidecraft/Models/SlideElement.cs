@@ -22,4 +22,14 @@ public abstract class SlideElement
 
     /// <summary>Height of the element in points.</summary>
     public double Height { get; set; }
+
+    /// <summary>
+    /// Whether this element was created by a slide layout. An empty
+    /// placeholder shows a prompt in the editor only; it is not exported,
+    /// shown in the slideshow or drawn in thumbnails.
+    /// </summary>
+    public bool IsPlaceholder { get; set; }
+
+    /// <summary>The placeholder's role (title, subtitle, body), or <see cref="PlaceholderType.None"/>.</summary>
+    public PlaceholderType PlaceholderType { get; set; }
 }

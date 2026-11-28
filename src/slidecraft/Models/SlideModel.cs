@@ -11,4 +11,7 @@ public sealed class SlideModel
 
     /// <summary>The transition animation applied when entering this slide.</summary>
     public TransitionType Transition { get; set; } = TransitionType.None;
+
+    /// <summary>Speaker notes for this slide (plain text, may be multi-line).</summary>
+    public string Notes { get; set; } = "";
 }

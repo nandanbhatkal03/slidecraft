@@ -344,7 +344,7 @@ public sealed class RoundTripTests : IDisposable
     [Fact]
     public void UndoRedo_RestoresPreviousAndNextState()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(new PptxService(), new DialogService());
         Assert.Single(vm.Slides);
 
         // Action 1: Add a textbox

@@ -2,55 +2,39 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Fluent;
 using slidecraft.Controls;
-using slidecraft.Models;
-using slidecraft.Services;
 using slidecraft.ViewModels;
 
 namespace slidecraft.Views;
 
 /// <summary>
-/// Code-behind for the main application window. Handles pure UI concerns:
-/// canvas rendering, element selection and status bar updates. Language
-/// switching is bound to <see cref="MainViewModel"/> commands; the status bar
-/// and title re-render via <see cref="MainViewModel.StatusUpdateRequested"/>.
-/// All business logic lives in <see cref="MainViewModel"/>.
+/// Code-behind for the main ribbon window. Handles pure UI concerns only:
+/// drawing the editable canvas, element selection, showing or hiding the
+/// notes row, keyboard handling for the title-bar search, and the save
+/// prompt on close. All document changes go through <see cref="MainViewModel"/>.
 /// </summary>
-public partial class MainWindow : Window
+public partial class MainWindow : RibbonWindow
 {
-    private MainViewModel _viewModel = null!;
-    /// <summary>
-    /// Ignore combo-box change events. Starts <c>true</c> because XAML
-    /// <c>SelectedIndex</c> values fire SelectionChanged inside
-    /// <see cref="InitializeComponent"/>, before the ViewModel exists.
-    /// </summary>
-    private bool _suppressEvents = true;
+    private readonly MainViewModel _viewModel;
+    private GridLength _notesHeight = new(90);
 
-    /// <summary>Initialises the main window, creates the ViewModel and wires events.</summary>
-    public MainWindow()
+    /// <summary>Creates the window for <paramref name="viewModel"/>.</summary>
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = viewModel;
 
-        _viewModel = new MainViewModel();
-        DataContext = _viewModel;
+        viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        viewModel.CanvasRefreshRequested += RenderCanvas;
+        viewModel.SlideshowRequested += OnSlideshowRequested;
 
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-        _viewModel.CanvasRefreshRequested += RenderCanvas;
-        _viewModel.StatusUpdateRequested += () =>
-        {
-            UpdateStatusBar();
-            UpdateTitleBar();
-        };
-        _viewModel.SlideshowRequested += OnSlideshowRequested;
-
-        // Initial render
         RenderCanvas();
-        UpdateStatusBar();
-        UpdateTitleBar();
-        _suppressEvents = false;
+        ApplyNotesVisibility();
     }
 
-    // ── ViewModel property changes ───────────────────────────────────
+    // ── ViewModel changes ────────────────────────────────────────────
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -58,63 +42,39 @@ public partial class MainWindow : Window
         {
             case nameof(MainViewModel.CurrentSlide):
                 RenderCanvas();
-                UpdateStatusBar();
-                SyncTransitionCombo();
                 break;
-            case nameof(MainViewModel.IsDirty):
-                UpdateTitleBar();
-                UpdateStatusBar();
-                break;
-            case nameof(MainViewModel.SelectedElement):
-                FormatBarControl.SyncToSelection(_viewModel.SelectedElement);
+            case nameof(MainViewModel.IsNotesPaneVisible):
+                ApplyNotesVisibility();
                 break;
         }
     }
 
     // ── Canvas rendering ─────────────────────────────────────────────
 
-    /// <summary>
-    /// Clear the canvas and re-create visual elements for the current slide.
-    /// Preserves element selection if still present.
-    /// </summary>
+    /// <summary>Re-create the editable visuals for the current slide, keeping the selection.</summary>
     private void RenderCanvas()
     {
         SlideCanvas.Children.Clear();
         var slide = _viewModel.CurrentSlide;
         if (slide == null) return;
 
-        DraggableElement? elementToSelect = null;
-
+        DraggableElement? toSelect = null;
         foreach (var element in slide.Elements)
         {
             var draggable = new DraggableElement(element);
             draggable.Selected += OnElementSelected;
             draggable.DeleteRequested += OnElementDeleteRequested;
-            draggable.Modified += () =>
-            {
-                _viewModel.IsDirty = true;
-                UpdateTitleBar();
-                UpdateStatusBar();
-            };
+            draggable.Modified += () => _viewModel.IsDirty = true;
             SlideCanvas.Children.Add(draggable);
-
-            if (_viewModel.SelectedElement != null && element == _viewModel.SelectedElement)
-            {
-                elementToSelect = draggable;
-            }
+            if (element == _viewModel.SelectedElement) toSelect = draggable;
         }
 
-        if (elementToSelect != null)
-        {
-            elementToSelect.IsSelected = true;
-            FormatBarControl.SyncToSelection(elementToSelect.ViewModel);
-        }
+        if (toSelect != null) toSelect.IsSelected = true;
     }
 
-    /// <summary>Handle element selection on the canvas.</summary>
+    /// <summary>Select the clicked element and deselect the rest.</summary>
     private void OnElementSelected(DraggableElement element)
     {
-        // Deselect all others
         foreach (var child in SlideCanvas.Children)
         {
             if (child is DraggableElement de && de != element)
@@ -122,135 +82,112 @@ public partial class MainWindow : Window
         }
         element.IsSelected = true;
         _viewModel.SelectedElement = element.ViewModel;
-        FormatBarControl.SyncToSelection(element.ViewModel);
     }
 
-    /// <summary>Handle Delete key on a selected element.</summary>
+    /// <summary>Delete key on a selected element.</summary>
     private void OnElementDeleteRequested(DraggableElement element)
     {
         _viewModel.SelectedElement = element.ViewModel;
         _viewModel.DeleteElementCommand.Execute(null);
     }
 
-    /// <summary>Click on empty canvas area deselects all elements.</summary>
+    /// <summary>A click on empty canvas clears the selection.</summary>
     private void OnCanvasMouseDown(object sender, MouseButtonEventArgs e)
     {
-        // Only if the click was directly on the canvas (not on a child)
-        if (e.OriginalSource == SlideCanvas)
+        if (e.OriginalSource != SlideCanvas) return;
+        foreach (var child in SlideCanvas.Children)
         {
-            foreach (var child in SlideCanvas.Children)
-            {
-                if (child is DraggableElement de)
-                    de.IsSelected = false;
-            }
-            _viewModel.SelectedElement = null;
+            if (child is DraggableElement de) de.IsSelected = false;
+        }
+        _viewModel.SelectedElement = null;
+        SlideCanvas.Focus();
+    }
+
+    // ── Notes pane ───────────────────────────────────────────────────
+
+    /// <summary>Collapse or restore the notes row, remembering the height the user dragged it to.</summary>
+    private void ApplyNotesVisibility()
+    {
+        if (_viewModel.IsNotesPaneVisible)
+        {
+            NotesRow.Height = _notesHeight;
+            NotesSplitter.Visibility = Visibility.Visible;
+            NotesBox.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            if (NotesRow.Height.Value > 0) _notesHeight = NotesRow.Height;
+            NotesRow.Height = new GridLength(0);
+            NotesSplitter.Visibility = Visibility.Collapsed;
+            NotesBox.Visibility = Visibility.Collapsed;
         }
     }
 
-    // ── Layout dropdown ─────────────────────────────────────────────
+    // ── Title-bar search ─────────────────────────────────────────────
 
-    /// <summary>Apply the chosen layout when the layout dropdown selection changes.</summary>
-    private void OnLayoutChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>Alt+Q jumps to the title-bar search, as in PowerPoint.</summary>
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (_suppressEvents || _viewModel.CurrentSlide == null) return;
-        if (LayoutCombo.SelectedItem is ComboBoxItem item && item.Tag is string tag)
+        if (e.Key == Key.System && e.SystemKey == Key.Q && Keyboard.Modifiers == ModifierKeys.Alt)
         {
-            _viewModel.ApplyLayoutCommand.Execute(tag);
+            SearchBox.Focus();
+            e.Handled = true;
         }
     }
 
-    // ── Transition dropdown ──────────────────────────────────────────
-
-    /// <summary>Forward the chosen transition to <see cref="MainViewModel.SetTransitionCommand"/>.</summary>
-    private void OnTransitionChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>Up/Down move through results, Enter runs, Escape clears.</summary>
+    private void OnSearchKeyDown(object sender, KeyEventArgs e)
     {
-        if (_suppressEvents) return;
-        if (TransitionCombo.SelectedItem is ComboBoxItem { Tag: string tag }
-            && Enum.TryParse<TransitionType>(tag, out var transition))
+        var palette = _viewModel.Palette;
+        var index = palette.SelectedResult is { } sel ? palette.Results.IndexOf(sel) : -1;
+        switch (e.Key)
         {
-            _viewModel.SetTransitionCommand.Execute(transition);
+            case Key.Down when palette.Results.Count > 0:
+                palette.SelectedResult = palette.Results[Math.Min(index + 1, palette.Results.Count - 1)];
+                break;
+            case Key.Up when palette.Results.Count > 0:
+                palette.SelectedResult = palette.Results[Math.Max(index - 1, 0)];
+                break;
+            case Key.Enter:
+                palette.RunCommand.Execute(null);
+                SlideCanvas.Focus();
+                break;
+            case Key.Escape:
+                palette.ClearCommand.Execute(null);
+                SlideCanvas.Focus();
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    /// <summary>Clicking a result runs it.</summary>
+    private void OnPaletteItemClicked(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is FrameworkElement { DataContext: PaletteEntry entry })
+        {
+            _viewModel.Palette.RunCommand.Execute(entry);
+            SlideCanvas.Focus();
         }
     }
 
-    /// <summary>Sync the transition combo to the current slide's value without marking dirty.</summary>
-    private void SyncTransitionCombo()
+    /// <summary>Leaving the search box closes the results.</summary>
+    private void OnSearchLostFocus(object sender, KeyboardFocusChangedEventArgs e) =>
+        _viewModel.Palette.ClearCommand.Execute(null);
+
+    // ── Slideshow and closing ────────────────────────────────────────
+
+    /// <summary>Open the full-screen slideshow at <paramref name="startIndex"/>.</summary>
+    private void OnSlideshowRequested(int startIndex)
     {
-        if (_viewModel.CurrentSlide == null) return;
-        _suppressEvents = true;
-        try
-        {
-            TransitionCombo.SelectedIndex = (int)_viewModel.CurrentSlide.Transition;
-        }
-        finally
-        {
-            _suppressEvents = false;
-        }
-    }
-
-    // ── Status bar & title ───────────────────────────────────────────
-
-    /// <summary>Update the status bar text.</summary>
-    private void UpdateStatusBar()
-    {
-        var loc = LocalizationService.Instance;
-        var format = loc.Get("Status_SlideOf");
-        var slideIndex = _viewModel.CurrentSlide != null
-            ? _viewModel.Slides.IndexOf(_viewModel.CurrentSlide) + 1
-            : 0;
-        StatusSlideInfo.Text = string.Format(format, slideIndex, _viewModel.Slides.Count);
-        StatusDirty.Text = _viewModel.IsDirty ? loc.Get("Status_Unsaved") : "";
-    }
-
-    /// <summary>Update the title bar with dirty indicator.</summary>
-    private void UpdateTitleBar()
-    {
-        var loc = LocalizationService.Instance;
-        var baseTitle = loc.Get("AppTitle");
-        if (_viewModel.Presentation.FilePath != null)
-            baseTitle += " — " + System.IO.Path.GetFileName(_viewModel.Presentation.FilePath);
-        if (_viewModel.IsDirty)
-            baseTitle = "* " + baseTitle;
-        Title = baseTitle;
-    }
-
-    // ── Window events ────────────────────────────────────────────────
-
-    /// <summary>Open the slideshow window starting at the current slide.</summary>
-    private void OnSlideshowRequested()
-    {
-        var startIdx = _viewModel.CurrentSlide != null
-            ? _viewModel.Slides.IndexOf(_viewModel.CurrentSlide)
-            : 0;
-        var window = new SlideshowWindow(_viewModel.Slides, startIdx);
-        window.Owner = this;
+        var window = new SlideshowWindow(_viewModel.Slides, startIndex) { Owner = this };
         window.ShowDialog();
     }
 
-    /// <summary>Handles the Exit menu item click.</summary>
-    private void OnExitClick(object sender, RoutedEventArgs e) => Close();
-
-    /// <summary>Prompt to save on window close if dirty.</summary>
+    /// <summary>Let the view model prompt to save unsaved changes; stay open if the user cancels.</summary>
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        if (!_viewModel.IsDirty) return;
-
-        var loc = LocalizationService.Instance;
-        var result = MessageBox.Show(
-            loc.Get("Msg_SaveChanges"),
-            loc.Get("Msg_Confirm"),
-            MessageBoxButton.YesNoCancel,
-            MessageBoxImage.Question);
-
-        switch (result)
-        {
-            case MessageBoxResult.Yes:
-                _viewModel.SaveCommand.Execute(null);
-                if (_viewModel.IsDirty) e.Cancel = true; // save was cancelled
-                break;
-            case MessageBoxResult.Cancel:
-                e.Cancel = true;
-                break;
-            // No → close without saving
-        }
+        if (!_viewModel.ConfirmClose()) e.Cancel = true;
     }
 }

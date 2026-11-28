@@ -2,11 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
   <s:String x:Key="AppTitle">Mini PowerPoint</s:String>
-  <s:String x:Key="Menu_File">File</s:String>
-  <s:String x:Key="Menu_Insert">Insert</s:String>
-  <s:String x:Key="Menu_Slide">Slide</s:String>
-  <s:String x:Key="Menu_View">View</s:String>
-  <s:String x:Key="Menu_Language">Language</s:String>
+  <s:String x:Key="Tab_File">File</s:String>
+  <s:String x:Key="Tab_Insert">Insert</s:String>
+  <s:String x:Key="Tab_View">View</s:String>
+  <s:String x:Key="Opt_Language">Language</s:String>
   <s:String x:Key="Cmd_New">New</s:String>
   <s:String x:Key="Cmd_Open">Open</s:String>
   <s:String x:Key="Cmd_Save">Save</s:String>
@@ -60,4 +59,41 @@
   <s:String x:Key="Color_Purple">Purple</s:String>
   <s:String x:Key="Color_Gray">Gray</s:String>
   <s:String x:Key="Color_White">White</s:String>
+  <!-- Fluent shell: title bar, backstage, options -->
+  <s:String x:Key="Doc_DefaultName">Presentation1</s:String>
+  <s:String x:Key="Search_Placeholder">Search</s:String>
+  <s:String x:Key="Search_NoResults">No matching commands</s:String>
+  <s:String x:Key="Bs_Home">Home</s:String>
+  <s:String x:Key="Bs_Welcome">Good to see you</s:String>
+  <s:String x:Key="Bs_BlankPresentation">Blank Presentation</s:String>
+  <s:String x:Key="Bs_Recent">Recent</s:String>
+  <s:String x:Key="Bs_Browse">Browse</s:String>
+  <s:String x:Key="Bs_Options">Options</s:String>
+  <s:String x:Key="Cmd_Close">Close</s:String>
+  <s:String x:Key="Opt_Theme">Office Theme</s:String>
+  <s:String x:Key="Opt_ThemeSystem">Use system setting</s:String>
+  <s:String x:Key="Opt_ThemeLight">Light</s:String>
+  <s:String x:Key="Opt_ThemeDark">Dark</s:String>
+  <!-- Fluent shell: tabs and groups -->
+  <s:String x:Key="Tab_Home">Home</s:String>
+  <s:String x:Key="Tab_Transitions">Transitions</s:String>
+  <s:String x:Key="Tab_SlideShow">Slide Show</s:String>
+  <s:String x:Key="Grp_Slides">Slides</s:String>
+  <s:String x:Key="Grp_Font">Font</s:String>
+  <s:String x:Key="Grp_Images">Images</s:String>
+  <s:String x:Key="Grp_Text">Text</s:String>
+  <s:String x:Key="Grp_TransitionToThisSlide">Transition to This Slide</s:String>
+  <s:String x:Key="Grp_StartSlideShow">Start Slide Show</s:String>
+  <s:String x:Key="Grp_Show">Show</s:String>
+  <s:String x:Key="Cmd_Pictures">Pictures</s:String>
+  <s:String x:Key="Cmd_FromBeginning">From Beginning</s:String>
+  <s:String x:Key="Cmd_FromCurrent">From Current Slide</s:String>
+  <s:String x:Key="Cmd_Notes">Notes</s:String>
+  <!-- Fluent shell: panes and status bar -->
+  <s:String x:Key="Status_Language">English (United States)</s:String>
+  <s:String x:Key="Pane_Thumbnails">Slide thumbnails</s:String>
+  <s:String x:Key="Notes_Placeholder">Click to add notes</s:String>
+  <s:String x:Key="Str_ClickToAddSubtitle">Click to add subtitle</s:String>
+  <!-- Fluent shell: search tooltip -->
+  <s:String x:Key="Search_Tooltip">Search for a command (Alt+Q)</s:String>
 </ResourceDictionary>

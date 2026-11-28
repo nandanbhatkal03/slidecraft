@@ -1,9 +1,7 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using slidecraft.ViewModels;
 
 namespace slidecraft.Views;
@@ -11,7 +9,7 @@ namespace slidecraft.Views;
 /// <summary>
 /// Full-screen slideshow window. Navigates slides with arrow keys and
 /// mouse clicks; closes on Escape. Renders each slide's elements as
-/// static (non-interactive) visuals.
+/// static visuals via <see cref="Controls.SlideRenderer"/> (empty placeholders are not shown).
 /// </summary>
 public partial class SlideshowWindow : Window
 {
@@ -98,42 +96,7 @@ public partial class SlideshowWindow : Window
         if (_currentIndex < 0 || _currentIndex >= _slides.Count) return;
 
         var slide = _slides[_currentIndex];
-        foreach (var element in slide.Elements)
-        {
-            UIElement visual;
-            if (element.IsText)
-            {
-                visual = new TextBlock
-                {
-                    Text = element.Text,
-                    FontSize = element.FontSize,
-                    FontWeight = element.Bold ? FontWeights.Bold : FontWeights.Normal,
-                    FontStyle = element.Italic ? FontStyles.Italic : FontStyles.Normal,
-                    Foreground = BrushFromHex(element.ColorHex),
-                    TextWrapping = TextWrapping.Wrap,
-                    Width = element.Width,
-                    Height = element.Height
-                };
-            }
-            else if (element.IsImage && element.ImageSource != null)
-            {
-                visual = new Image
-                {
-                    Source = element.ImageSource,
-                    Stretch = Stretch.Uniform,
-                    Width = element.Width,
-                    Height = element.Height
-                };
-            }
-            else
-            {
-                continue;
-            }
-
-            Canvas.SetLeft(visual, element.X);
-            Canvas.SetTop(visual, element.Y);
-            SlideCanvas.Children.Add(visual);
-        }
+        Controls.SlideRenderer.Render(SlideCanvas, slide);
 
         // Apply per-slide transition animation
         ApplySlideTransition(slide.Transition);
@@ -173,20 +136,6 @@ public partial class SlideshowWindow : Window
                 SlideCanvas.BeginAnimation(UIElement.OpacityProperty, null);
                 SlideCanvas.Opacity = 1.0;
                 break;
-        }
-    }
-
-    /// <summary>Create a brush from a hex colour string.</summary>
-    private static SolidColorBrush BrushFromHex(string hex)
-    {
-        try
-        {
-            var color = (Color)ColorConverter.ConvertFromString("#" + hex);
-            return new SolidColorBrush(color);
-        }
-        catch
-        {
-            return Brushes.Black;
         }
     }
 }

@@ -18,22 +18,32 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly IPptxService _pptxService;
     private readonly IDialogService _dialogService;
+    private readonly ISettingsService _settings;
+    private readonly IThemeService _theme;
     private readonly RelayUndoStack _undoStack = new();
     private readonly LocalizationService _localization = LocalizationService.Instance;
 
     // ── Observable state ─────────────────────────────────────────────
 
     /// <summary>The underlying presentation model.</summary>
-    [ObservableProperty] private PresentationModel _presentation = new();
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    private PresentationModel _presentation = new();
 
     /// <summary>Currently selected slide.</summary>
-    [ObservableProperty] private SlideViewModel? _currentSlide;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SlideStatusText), nameof(CurrentTransition))]
+    private SlideViewModel? _currentSlide;
 
     /// <summary>Currently selected element on the active slide.</summary>
-    [ObservableProperty] private ElementViewModel? _selectedElement;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FontSizeText), nameof(HasTextSelection))]
+    private ElementViewModel? _selectedElement;
 
     /// <summary>Whether the presentation has unsaved changes.</summary>
-    [ObservableProperty] private bool _isDirty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    private bool _isDirty;
 
     /// <summary>Observable list of slide ViewModels for the thumbnail panel.</summary>
     public ObservableCollection<SlideViewModel> Slides { get; } = new();
@@ -44,22 +54,33 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Raised to request the view to update the status bar.</summary>
     public event Action? StatusUpdateRequested;
 
-    /// <summary>Raised to request the view to open the slideshow window.</summary>
-    public event Action? SlideshowRequested;
+    /// <summary>Raised to request the view to open the slideshow window at the given 0-based slide index.</summary>
+    public event Action<int>? SlideshowRequested;
 
     // ── Constructor ──────────────────────────────────────────────────
 
     /// <summary>Creates the view model with the real file and dialog services.</summary>
-    public MainViewModel() : this(new PptxService(), new DialogService()) { }
+    public MainViewModel(ISettingsService settings, IThemeService theme)
+        : this(new PptxService(), new DialogService(), settings, theme) { }
 
     /// <summary>Creates the view model with the given services (used by tests to simulate the user).</summary>
     /// <param name="pptxService">Reads and writes .pptx files.</param>
     /// <param name="dialogService">Shows file dialogs and message boxes.</param>
-    public MainViewModel(IPptxService pptxService, IDialogService dialogService)
+    /// <param name="settings">Preferences store; defaults to in-memory settings.</param>
+    /// <param name="theme">Theme applier; defaults to one that only records the choice.</param>
+    public MainViewModel(IPptxService pptxService, IDialogService dialogService,
+                         ISettingsService? settings = null, IThemeService? theme = null)
     {
         _pptxService = pptxService;
         _dialogService = dialogService;
+        _settings = settings ?? new SettingsService(null);
+        _theme = theme ?? new NullThemeService();
+        _themeMode = _settings.Settings.Theme;
         _localization.LanguageChanged += OnLanguageChanged;
+        Slides.CollectionChanged += (_, _) => OnPropertyChanged(nameof(SlideStatusText));
+        RecentFiles = new ObservableCollection<string>(_settings.Settings.RecentFiles);
+        InitializeOptions();
+        RegisterPaletteCommands();
         New();
     }
 
@@ -82,7 +103,7 @@ public partial class MainViewModel : ObservableObject
         StatusUpdateRequested?.Invoke();
     }
 
-    /// <summary>Open an existing .pptx file.</summary>
+    /// <summary>Ask for a .pptx file and open it.</summary>
     [RelayCommand]
     private void Open()
     {
@@ -90,7 +111,20 @@ public partial class MainViewModel : ObservableObject
 
         var path = _dialogService.ShowOpenDialog();
         if (path == null) return;
+        OpenFile(path);
+    }
 
+    /// <summary>Open a presentation from the Recent list.</summary>
+    [RelayCommand]
+    private void OpenRecent(string? path)
+    {
+        if (path is null || (IsDirty && !ConfirmDiscardChanges())) return;
+        OpenFile(path);
+    }
+
+    /// <summary>Load <paramref name="path"/>, replacing the current deck; shows an error on failure.</summary>
+    private void OpenFile(string path)
+    {
         try
         {
             var (model, skipped) = _pptxService.Open(path);
@@ -109,6 +143,7 @@ public partial class MainViewModel : ObservableObject
             CurrentSlide = Slides.FirstOrDefault();
             IsDirty = false;
 
+            AddRecent(path);
             if (skipped > 0)
                 _dialogService.ShowInfo("Msg_SkippedElements");
 
@@ -150,6 +185,8 @@ public partial class MainViewModel : ObservableObject
             _pptxService.Save(Presentation, path);
             Presentation.FilePath = path;
             IsDirty = false;
+            OnPropertyChanged(nameof(WindowTitle));
+            AddRecent(path);
             _dialogService.ShowInfo("Msg_SavedOk");
             StatusUpdateRequested?.Invoke();
         }
@@ -444,6 +481,7 @@ public partial class MainViewModel : ObservableObject
         PushUndoSnapshot();
         CurrentSlide.Transition = transition;
         IsDirty = true;
+        OnPropertyChanged(nameof(CurrentTransition));
         StatusUpdateRequested?.Invoke();
     }
 
@@ -455,12 +493,20 @@ public partial class MainViewModel : ObservableObject
 
     // ── Slideshow ─────────────────────────────────────────────────────
 
-    /// <summary>Start slideshow mode from the current slide.</summary>
+    /// <summary>Start the slideshow from the first slide (F5).</summary>
     [RelayCommand]
     private void StartSlideshow()
     {
         if (Slides.Count == 0) return;
-        SlideshowRequested?.Invoke();
+        SlideshowRequested?.Invoke(0);
+    }
+
+    /// <summary>Start the slideshow from the current slide (Shift+F5).</summary>
+    [RelayCommand]
+    private void StartSlideshowFromCurrent()
+    {
+        if (Slides.Count == 0) return;
+        SlideshowRequested?.Invoke(CurrentSlide is null ? 0 : Math.Max(0, Slides.IndexOf(CurrentSlide)));
     }
 
     // ── Undo / Redo ──────────────────────────────────────────────────
@@ -563,6 +609,11 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CurrentLanguage));
         OnPropertyChanged(nameof(IsEnglish));
         OnPropertyChanged(nameof(IsKannada));
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(SlideStatusText));
+        OnPropertyChanged(nameof(LanguageStatusText));
+        RefreshOptionLabels();
+        Palette.Refresh();
         StatusUpdateRequested?.Invoke();
     }
 

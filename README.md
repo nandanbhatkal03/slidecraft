@@ -56,6 +56,7 @@ Set `SLIDECRAFT_E2E_OUTPUT` to a folder before `dotnet test` to keep the generat
 | Library | Purpose | Why |
 |---|---|---|
 | **DocumentFormat.OpenXml (3.5.1)** | Read and write `.pptx` presentations | Official Microsoft Open XML SDK, MIT licence, assignment-recommended for C#, produces valid Office PresentationML without requiring Microsoft Office installation. |
+| **Fluent.Ribbon (11.0.2)** | Office-style ribbon, Backstage (File tab), Quick Access Toolbar, ribbon window and light/dark theming (via its ControlzEx `ThemeManager`) | MIT licence, actively maintained, targets `net8.0-windows`, and the only mature WPF library that reproduces the Office ribbon's behaviour (group collapsing on narrow windows, KeyTips, Backstage) without depending on Office. Icons come from the Windows "Segoe Fluent Icons" / "Segoe MDL2 Assets" fonts, so no Microsoft image assets are copied. |
 | **CommunityToolkit.Mvvm (8.4.2)** | MVVM architecture helpers | Eliminates boilerplate through compile-time source generators (`[ObservableProperty]`, `[RelayCommand]`), ensuring clean and robust code quality. |
 
 ## Usage / Shortcuts

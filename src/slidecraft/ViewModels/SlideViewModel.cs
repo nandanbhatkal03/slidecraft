@@ -24,12 +24,18 @@ public partial class SlideViewModel : ObservableObject
 
     partial void OnTransitionChanged(TransitionType value) => Model.Transition = value;
 
+    /// <summary>Speaker notes, shown in the notes pane under the canvas.</summary>
+    [ObservableProperty] private string _notes = "";
+
+    partial void OnNotesChanged(string value) => Model.Notes = value;
+
     /// <summary>Creates a new <see cref="SlideViewModel"/> wrapping the given model.</summary>
     public SlideViewModel(SlideModel model, int number)
     {
         Model = model;
         _slideNumber = number;
         _transition = model.Transition;
+        _notes = model.Notes;
 
         foreach (var el in model.Elements)
             Elements.Add(new ElementViewModel(el));
