@@ -105,6 +105,19 @@ Help › Keyboard Shortcuts shows the same list inside the app.
 - Only the interface is translated; text you type on slides is never changed.
 - Kannada renders with the Nirmala UI font (included with Windows 10/11).
 
+## Fonts
+
+Both font chains are defined once, in `src/slidecraft/Helpers/SlideFonts.cs`. WPF falls back per character, so mixed English and Kannada text renders without any setting.
+
+| Resource | Used for | Chain |
+|---|---|---|
+| `SlideFontFamily` | Slide text and the inline text editor | the text box's font (default Calibri) → Nirmala UI → Noto Sans Kannada (bundled) |
+| `AppFontFamily` | Ribbon, panes, dialogs | Segoe UI Variable Text → Segoe UI → Nirmala UI → Noto Sans Kannada (bundled) |
+
+- **Noto Sans Kannada** (Regular and Bold, v2.006 from [notofonts/kannada](https://github.com/notofonts/kannada)) is bundled as a WPF resource in `src/slidecraft/Assets/Fonts/` under the SIL Open Font License 1.1 ([LICENSES/NotoSansKannada-OFL.txt](LICENSES/NotoSansKannada-OFL.txt)). It is only a safeguard: Nirmala UI is used first.
+- **Saved .pptx files do not embed fonts.** Kannada runs are written with `lang="kn-IN"` and Nirmala UI as the complex-script font, so PowerPoint on Windows 10/11 shows them correctly. On a computer without Nirmala UI (for example macOS), PowerPoint substitutes another Kannada font.
+- Fonts named after a face, such as the title font "Calibri Light", are drawn with the real family at that weight, so Bold and Italic work on them as in PowerPoint.
+
 ## Limitations
 
 - Charts, SmartArt, tables, groups and animations from other decks are not imported (they are skipped and reported).

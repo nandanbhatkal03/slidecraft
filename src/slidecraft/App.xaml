@@ -1,6 +1,7 @@
 <Application x:Class="slidecraft.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:slidecraft.Helpers"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <ResourceDictionary>
@@ -15,10 +16,13 @@
             </ResourceDictionary.MergedDictionaries>
 
             <!--
-              UI font with Kannada fallback. Nirmala UI ships with Windows 10/11 and
-              shapes Kannada correctly; Segoe UI / Noto Sans Kannada are fallbacks.
+              Font fallback chains, defined once in Helpers/SlideFonts.cs:
+              AppFontFamily   = Segoe UI Variable Text, Segoe UI, Nirmala UI, Noto Sans Kannada (bundled)
+              SlideFontFamily = Calibri, Nirmala UI, Noto Sans Kannada (bundled)
+              WPF falls back per character, so mixed English / Kannada text renders correctly.
             -->
-            <FontFamily x:Key="AppFontFamily">Segoe UI, Nirmala UI, Noto Sans Kannada</FontFamily>
+            <x:Static x:Key="AppFontFamily" Member="h:SlideFonts.UiFamily" />
+            <x:Static x:Key="SlideFontFamily" Member="h:SlideFonts.SlideFamily" />
 
             <!-- Popups (context menus, tooltips) do not inherit the window font. -->
             <Style TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">

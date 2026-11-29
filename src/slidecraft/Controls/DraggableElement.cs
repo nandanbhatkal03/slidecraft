@@ -87,6 +87,10 @@ public sealed class DraggableElement : ContentControl
         DataContext = vm;
         Focusable = true;
         FocusVisualStyle = null;
+        // Ideal layout keeps glyph shapes and widths exact under the canvas zoom, so Kannada
+        // conjuncts shape and wrap the same at every zoom; Auto picks ClearType or grayscale.
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
+        TextOptions.SetTextRenderingMode(this, TextRenderingMode.Auto);
 
         Canvas.SetLeft(this, vm.X);
         Canvas.SetTop(this, vm.Y);
@@ -156,7 +160,7 @@ public sealed class DraggableElement : ContentControl
         _textBlock.Foreground = empty ? Brushes.Gray : SlideRenderer.BrushFromHex(vm.ColorHex);
         _textBlock.FontSize = vm.FontSize;
         _textBlock.FontFamily = vm.FontFamilyValue;
-        _textBlock.FontWeight = vm.Bold ? FontWeights.Bold : FontWeights.Normal;
+        _textBlock.FontWeight = vm.FontWeightValue;
         _textBlock.FontStyle = vm.Italic ? FontStyles.Italic : FontStyles.Normal;
         _textBlock.TextDecorations = empty ? null : vm.TextDecorationsValue;
         _textBlock.TextAlignment = empty && vm.Alignment == Models.TextAlign.Left && vm.PlaceholderType != Models.PlaceholderType.Body
@@ -178,11 +182,13 @@ public sealed class DraggableElement : ContentControl
         var brush = SlideRenderer.BrushFromHex(vm.ColorHex);
         box.FontSize = vm.FontSize;
         box.FontFamily = vm.FontFamilyValue;
-        box.FontWeight = vm.Bold ? FontWeights.Bold : FontWeights.Normal;
+        box.FontWeight = vm.FontWeightValue;
         box.FontStyle = vm.Italic ? FontStyles.Italic : FontStyles.Normal;
         box.TextDecorations = vm.TextDecorationsValue;
         box.TextAlignment = vm.TextAlignmentValue;
         box.VerticalContentAlignment = vm.VerticalAlignmentValue;
+        // At least one full line (Kannada glyphs are taller than Latin), even in a very short box.
+        box.MinHeight = vm.FontSize * 1.5 + ElementViewModel.TextPadding.Top + ElementViewModel.TextPadding.Bottom;
         box.Foreground = brush;
         box.CaretBrush = brush;
     }

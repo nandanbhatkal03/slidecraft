@@ -17,9 +17,6 @@ public partial class ElementViewModel : ObservableObject
     /// <summary>Inner padding of text boxes in points: PowerPoint's default 7.2 pt left/right, 3.6 pt top/bottom.</summary>
     public static readonly Thickness TextPadding = new(7.2, 3.6, 7.2, 3.6);
 
-    /// <summary>Fallback font for scripts the chosen font cannot show (Kannada).</summary>
-    public const string ComplexScriptFallbackFont = "Nirmala UI";
-
     /// <summary>The underlying model element.</summary>
     public SlideElement Model { get; }
 
@@ -70,7 +67,9 @@ public partial class ElementViewModel : ObservableObject
     [ObservableProperty] private double _fontSize = 24;
     partial void OnFontSizeChanged(double value) { if (Model is TextElement t) t.FontSize = value; }
 
-    [ObservableProperty] private bool _bold;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FontWeightValue))]
+    private bool _bold;
     partial void OnBoldChanged(bool value) { if (Model is TextElement t) t.Bold = value; }
 
     [ObservableProperty] private bool _italic;
@@ -88,6 +87,7 @@ public partial class ElementViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FontFamilyValue))]
+    [NotifyPropertyChangedFor(nameof(FontWeightValue))]
     private string _fontFamily = TextElement.DefaultBodyFont;
     partial void OnFontFamilyChanged(string value) { if (Model is TextElement t) t.FontFamily = value; }
 
@@ -106,8 +106,14 @@ public partial class ElementViewModel : ObservableObject
 
     // ── WPF-ready values for views ───────────────────────────────────
 
-    /// <summary>The font with the Kannada fallback appended.</summary>
-    public FontFamily FontFamilyValue => new($"{FontFamily}, {ComplexScriptFallbackFont}");
+    /// <summary>The element's font with the Kannada fallbacks appended (see <see cref="Helpers.SlideFonts"/>).</summary>
+    public FontFamily FontFamilyValue => Helpers.SlideFonts.Resolve(FontFamily, Bold).Family;
+
+    /// <summary>
+    /// The weight to draw with: Bold when bold, otherwise the weight of the font's
+    /// face (Light for "Calibri Light"), so Bold and Italic also work on such fonts.
+    /// </summary>
+    public FontWeight FontWeightValue => Helpers.SlideFonts.Resolve(FontFamily, Bold).Weight;
 
     /// <summary>Underline and/or strikethrough decorations.</summary>
     public TextDecorationCollection? TextDecorationsValue

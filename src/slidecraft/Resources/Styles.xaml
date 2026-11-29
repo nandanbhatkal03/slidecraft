@@ -16,8 +16,11 @@
 
     <!-- Rounded search box with a magnifier glyph and a localized placeholder. -->
     <Style x:Key="TitleSearchBox" TargetType="TextBox">
-        <Setter Property="Height" Value="26" />
+        <!-- MinHeight, not Height: Kannada glyphs are taller than Latin and must not be clipped. -->
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="0,2" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="InputMethod.IsInputMethodEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
         <Setter Property="CaretBrush" Value="{DynamicResource App.Brush.PaneForeground}" />
         <Setter Property="Template">
@@ -34,7 +37,7 @@
                                        VerticalAlignment="Center" Margin="0,0,8,0" Opacity="0.8" />
                             <TextBlock x:Name="Placeholder" Grid.Column="1" Text="{DynamicResource Search_Placeholder}"
                                        VerticalAlignment="Center" Opacity="0.75" IsHitTestVisible="False" Visibility="Collapsed" />
-                            <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center" />
+                            <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -116,6 +119,7 @@
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="FontSize" Value="14" />
+        <Setter Property="InputMethod.IsInputMethodEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource App.Brush.PaneForeground}" />
         <Setter Property="CaretBrush" Value="{DynamicResource App.Brush.PaneForeground}" />
         <Setter Property="Template">

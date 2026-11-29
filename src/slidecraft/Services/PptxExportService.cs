@@ -110,7 +110,7 @@ public sealed class PptxExportService
     public const string DefaultLanguageTag = "en-US";
 
     /// <summary>Complex-script font used for Kannada runs; ships with Windows 10/11.</summary>
-    public const string KannadaFont = "Nirmala UI";
+    public const string KannadaFont = Helpers.SlideFonts.KannadaSystemFont;
 
     /// <summary>Build an Open XML picture shape from an <see cref="ImageElement"/>.</summary>
     private static P.Picture BuildPicture(SlidePart slidePart, ImageElement img, uint id)
