@@ -263,11 +263,13 @@ public sealed class DraggableElement : ContentControl
             Background = Brushes.Transparent,
             Padding = ElementViewModel.TextPadding
         };
-        _editBox.LostKeyboardFocus += (_, _) => CommitTextEdit();
+        _editBox.LostKeyboardFocus += (_, e) => { System.Diagnostics.Debug.WriteLine($"[edit] lostfocus -> {Helpers.InputDiagnostics.Describe(e.NewFocus)}"); CommitTextEdit(); }; // TEMPORARY log
         _textBlock.Visibility = Visibility.Hidden;
         _placeholderOutline.Visibility = vm.IsPlaceholder ? Visibility.Visible : Visibility.Collapsed;
         _root.Children.Add(_editBox);
-        _editBox.Focus();
+        var focused = _editBox.Focus();
+        System.Diagnostics.Debug.WriteLine($"[edit] begin focusOk={focused} isVisible={_editBox.IsVisible} kbFocus={Helpers.InputDiagnostics.Describe(Keyboard.FocusedElement)}"); // TEMPORARY
+        _editBox.TextChanged += (_, _) => System.Diagnostics.Debug.WriteLine($"[edit] textchanged '{_editBox?.Text}'"); // TEMPORARY
         _editBox.CaretIndex = _editBox.Text.Length;
     }
 
@@ -275,6 +277,7 @@ public sealed class DraggableElement : ContentControl
     {
         if (!_isEditing || _editBox == null || _textBlock is null) return;
         _isEditing = false;
+        System.Diagnostics.Debug.WriteLine($"[edit] commit '{_editBox.Text}' {Environment.StackTrace}"); // TEMPORARY
         var text = _editBox.Text.Replace("\r\n", "\n");
         _root.Children.Remove(_editBox);
         _editBox = null;
