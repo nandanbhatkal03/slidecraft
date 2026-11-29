@@ -113,3 +113,9 @@ characters `handled=True`, and the text appears. Other text inputs work.
 
 **Conclusion:** the problem is isolated to the slide editor and is a hit-testing bug,
 not a keyboard, focus-chain, theme or font bug.
+
+## Resolution
+
+Fixed in Stage 2 (`DraggableElement` root gets a transparent background; inline editor rebuilt) and
+Stage 3 (font fallback chains). See the commit history and `TextEditingAndFontTests.cs` /
+`UiSmokeTests.cs`.

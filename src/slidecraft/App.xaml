@@ -1,11 +1,12 @@
 <Application x:Class="slidecraft.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:h="clr-namespace:slidecraft.Helpers"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- Font chains first: the styles below use AppFontFamily. -->
+                <ResourceDictionary Source="Resources/Fonts.xaml" />
                 <!-- Fluent.Ribbon control styles; the colour theme is applied at startup by ThemeService. -->
                 <ResourceDictionary Source="pack://application:,,,/Fluent;component/Themes/Generic.xaml" />
                 <ResourceDictionary Source="Resources/LanguageNames.xaml" />
@@ -15,14 +16,7 @@
                 <ResourceDictionary Source="Resources/Strings.en.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!--
-              Font fallback chains, defined once in Helpers/SlideFonts.cs:
-              AppFontFamily   = Segoe UI Variable Text, Segoe UI, Nirmala UI, Noto Sans Kannada (bundled)
-              SlideFontFamily = Calibri, Nirmala UI, Noto Sans Kannada (bundled)
-              WPF falls back per character, so mixed English / Kannada text renders correctly.
-            -->
-            <x:Static x:Key="AppFontFamily" Member="h:SlideFonts.UiFamily" />
-            <x:Static x:Key="SlideFontFamily" Member="h:SlideFonts.SlideFamily" />
+            <!-- AppFontFamily and SlideFontFamily come from Resources/Fonts.xaml (merged first). -->
 
             <!-- Popups (context menus, tooltips) do not inherit the window font. -->
             <Style TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
