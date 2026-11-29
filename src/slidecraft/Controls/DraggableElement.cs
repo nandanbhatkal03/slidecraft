@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using slidecraft.Services;
 using slidecraft.ViewModels;
 
@@ -29,7 +30,11 @@ public sealed class DraggableElement : ContentControl
     private bool _isSelected;
     private ResizeAdorner? _adorner;
 
-    private readonly Grid _root = new();
+    // The root must have a (transparent) background: a ContentControl's default
+    // template never paints Control.Background, and every child below is
+    // IsHitTestVisible=false, so without this the element is invisible to the
+    // mouse and clicks fall through to the canvas (see docs/TextEditingDiagnosis.md).
+    private readonly Grid _root = new() { Background = Brushes.Transparent };
     private readonly Rectangle _placeholderOutline = new()
     {
         Stroke = Brushes.Gray, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 4, 3 },
@@ -38,6 +43,7 @@ public sealed class DraggableElement : ContentControl
     private TextBlock? _textBlock;
     private TextBox? _editBox;
     private bool _isEditing;
+    private bool _editHasChanges;
 
     /// <summary>Raised when this element is clicked.</summary>
     public event Action<DraggableElement>? Selected;
@@ -54,6 +60,9 @@ public sealed class DraggableElement : ContentControl
     /// <summary>The main view model (for undo snapshots), found through the window.</summary>
     public MainViewModel? GetMainViewModel() => Window.GetWindow(this)?.DataContext as MainViewModel;
 
+    /// <summary>Whether the inline text editor is open.</summary>
+    public bool IsEditing => _isEditing;
+
     /// <summary>Whether the element shows its selection handles; follows <see cref="ElementViewModel.IsSelected"/>.</summary>
     public bool IsSelected
     {
@@ -66,7 +75,7 @@ public sealed class DraggableElement : ContentControl
             else
             {
                 HideAdorner();
-                CommitTextEdit();
+                EndTextEdit();
             }
         }
     }
@@ -77,7 +86,7 @@ public sealed class DraggableElement : ContentControl
         ViewModel = vm;
         DataContext = vm;
         Focusable = true;
-        Background = Brushes.Transparent; // hit-testable everywhere inside the box
+        FocusVisualStyle = null;
 
         Canvas.SetLeft(this, vm.X);
         Canvas.SetTop(this, vm.Y);
@@ -140,6 +149,8 @@ public sealed class DraggableElement : ContentControl
         var vm = ViewModel;
         var empty = vm.IsEmptyPlaceholder;
 
+        // While editing, the outline marks an empty placeholder's box; once text is
+        // typed the placeholder looks like any other text box (no outline, no prompt).
         _placeholderOutline.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         _textBlock.Text = empty ? LocalizationService.Instance.Get(vm.PromptKey) : vm.Text;
         _textBlock.Foreground = empty ? Brushes.Gray : SlideRenderer.BrushFromHex(vm.ColorHex);
@@ -152,6 +163,28 @@ public sealed class DraggableElement : ContentControl
             ? TextAlignment.Center : vm.TextAlignmentValue;
         _textBlock.VerticalAlignment = vm.VerticalAlignmentValue;
         _textBlock.Padding = ElementViewModel.TextPadding;
+
+        if (_editBox is not null) ApplyEditorFormatting(_editBox);
+    }
+
+    /// <summary>
+    /// Give the editor the element's own formatting. Every value is set locally,
+    /// so the app's light/dark theme can never change the text colour: slide text
+    /// uses the element's ColorHex (default black on a white slide).
+    /// </summary>
+    private void ApplyEditorFormatting(TextBox box)
+    {
+        var vm = ViewModel;
+        var brush = SlideRenderer.BrushFromHex(vm.ColorHex);
+        box.FontSize = vm.FontSize;
+        box.FontFamily = vm.FontFamilyValue;
+        box.FontWeight = vm.Bold ? FontWeights.Bold : FontWeights.Normal;
+        box.FontStyle = vm.Italic ? FontStyles.Italic : FontStyles.Normal;
+        box.TextDecorations = vm.TextDecorationsValue;
+        box.TextAlignment = vm.TextAlignmentValue;
+        box.VerticalContentAlignment = vm.VerticalAlignmentValue;
+        box.Foreground = brush;
+        box.CaretBrush = brush;
     }
 
     // ── Selection adorner ────────────────────────────────────────────
@@ -181,7 +214,7 @@ public sealed class DraggableElement : ContentControl
         if (ViewModel.IsText && (e.ClickCount == 2 || clickToType))
         {
             Selected?.Invoke(this);
-            BeginTextEdit();
+            BeginTextEdit(selectAll: e.ClickCount == 2);
             e.Handled = true;
             return;
         }
@@ -225,13 +258,7 @@ public sealed class DraggableElement : ContentControl
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (_isEditing && e.Key == Key.Escape)
-        {
-            CommitTextEdit();
-            Focus();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Delete && _isSelected && !_isEditing)
+        if (e.Key == Key.Delete && _isSelected && !_isEditing)
         {
             DeleteRequested?.Invoke(this);
             e.Handled = true;
@@ -240,55 +267,144 @@ public sealed class DraggableElement : ContentControl
 
     // ── Inline text editing ──────────────────────────────────────────
 
-    private void BeginTextEdit()
+    /// <summary>
+    /// Open the inline editor over the element with keyboard focus and a visible
+    /// caret. <paramref name="selectAll"/> (double-click) selects the existing text;
+    /// otherwise the caret goes to the end.
+    /// </summary>
+    public void BeginTextEdit(bool selectAll)
     {
         if (_isEditing || _textBlock is null) return;
         _isEditing = true;
-        var vm = ViewModel;
-        _editBox = new TextBox
+        _editHasChanges = false;
+
+        var box = new TextBox
         {
-            Text = vm.Text,
-            FontSize = vm.FontSize,
-            FontFamily = vm.FontFamilyValue,
-            FontWeight = vm.Bold ? FontWeights.Bold : FontWeights.Normal,
-            FontStyle = vm.Italic ? FontStyles.Italic : FontStyles.Normal,
-            TextDecorations = vm.TextDecorationsValue,
-            TextAlignment = vm.TextAlignmentValue,
-            VerticalContentAlignment = vm.VerticalAlignmentValue,
-            Foreground = SlideRenderer.BrushFromHex(vm.ColorHex),
-            CaretBrush = Brushes.Black,
+            Text = ViewModel.Text,
             TextWrapping = TextWrapping.Wrap,
             AcceptsReturn = true,
+            AcceptsTab = true,
+            IsReadOnly = false,
             BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
-            Padding = ElementViewModel.TextPadding
+            Padding = ElementViewModel.TextPadding,
+            FocusVisualStyle = null,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
-        _editBox.LostKeyboardFocus += (_, e) => { System.Diagnostics.Debug.WriteLine($"[edit] lostfocus -> {Helpers.InputDiagnostics.Describe(e.NewFocus)}"); CommitTextEdit(); }; // TEMPORARY log
+        InputMethod.SetIsInputMethodEnabled(box, true); // Windows keyboards, IME and transliteration (e.g. Kannada)
+        ApplyEditorFormatting(box);
+        box.TextChanged += OnEditorTextChanged;
+        box.LostKeyboardFocus += OnEditorLostKeyboardFocus;
+        box.KeyDown += OnEditorKeyDown;
+        _editBox = box;
+
         _textBlock.Visibility = Visibility.Hidden;
-        _placeholderOutline.Visibility = vm.IsPlaceholder ? Visibility.Visible : Visibility.Collapsed;
-        _root.Children.Add(_editBox);
-        var focused = _editBox.Focus();
-        System.Diagnostics.Debug.WriteLine($"[edit] begin focusOk={focused} isVisible={_editBox.IsVisible} kbFocus={Helpers.InputDiagnostics.Describe(Keyboard.FocusedElement)}"); // TEMPORARY
-        _editBox.TextChanged += (_, _) => System.Diagnostics.Debug.WriteLine($"[edit] textchanged '{_editBox?.Text}'"); // TEMPORARY
-        _editBox.CaretIndex = _editBox.Text.Length;
+        _root.Children.Add(box);
+
+        // Focus after the click has finished routing and the box has been laid out;
+        // a synchronous Focus() inside MouseDown can be undone by the click itself.
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+        {
+            if (_editBox != box) return;
+            box.Focus();
+            Keyboard.Focus(box);
+            if (selectAll) box.SelectAll();
+            else box.CaretIndex = box.Text.Length;
+        });
     }
 
-    private void CommitTextEdit()
+    /// <summary>Commit every keystroke to the model, so thumbnails and the dirty flag follow the typing.</summary>
+    private void OnEditorTextChanged(object sender, TextChangedEventArgs e)
     {
-        if (!_isEditing || _editBox == null || _textBlock is null) return;
-        _isEditing = false;
-        System.Diagnostics.Debug.WriteLine($"[edit] commit '{_editBox.Text}' {Environment.StackTrace}"); // TEMPORARY
-        var text = _editBox.Text.Replace("\r\n", "\n");
-        _root.Children.Remove(_editBox);
-        _editBox = null;
-        _textBlock.Visibility = Visibility.Visible;
-
-        if (ViewModel.Text != text)
+        if (sender is not TextBox box) return;
+        var main = GetMainViewModel();
+        bool changed;
+        if (main is not null)
+            changed = main.UpdateElementText(ViewModel, box.Text, pushUndo: !_editHasChanges);
+        else
         {
-            GetMainViewModel()?.PushUndoSnapshot();
+            var text = box.Text.Replace("\r\n", "\n");
+            changed = ViewModel.Text != text;
             ViewModel.Text = text;
-            Modified?.Invoke();
         }
+        if (!changed) return;
+        _editHasChanges = true;
+        Modified?.Invoke();
+    }
+
+    /// <summary>
+    /// While editing, keys that the text box did not use must not reach the
+    /// window's shortcuts (Delete element, Cut/Copy/Paste elements, slide Undo/Redo,
+    /// Select All elements, …). Formatting shortcuts (Ctrl+B/I/U, alignment, font
+    /// size), Save, and F5 still go through and apply to the whole element.
+    /// </summary>
+    private void OnEditorKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            EndTextEdit();
+            Focus(); // keep the element selected, like PowerPoint
+            e.Handled = true;
+            return;
+        }
+        if (IsEditorOwnedKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers))
+            e.Handled = true;
+    }
+
+    /// <summary>Keys that belong to the text editor while it is open.</summary>
+    internal static bool IsEditorOwnedKey(Key key, ModifierKeys modifiers)
+    {
+        switch (key)
+        {
+            case Key.Delete or Key.Back or Key.Enter or Key.Tab
+                or Key.Left or Key.Right or Key.Up or Key.Down
+                or Key.Home or Key.End or Key.PageUp or Key.PageDown:
+                return true;
+        }
+        if (modifiers == ModifierKeys.Control || modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+            return key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y;
+        return false;
+    }
+
+    private void OnEditorLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        // Focus moved to the editor's own context menu, or the window was
+        // deactivated (Alt+Tab, IME candidate window): keep editing; WPF gives
+        // focus back to the editor when the menu closes or the window reactivates.
+        if (e.NewFocus is null or System.Windows.Controls.ContextMenu or MenuItem) return;
+
+        // A ribbon or status-bar button (Bold, Align, Grow Font, …) acts on the element
+        // and must not end editing: give the focus back to the editor, as PowerPoint does.
+        if (e.NewFocus is System.Windows.Controls.Primitives.ButtonBase && sender is TextBox box)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+            {
+                if (_editBox == box && box.IsVisible) box.Focus();
+            });
+            return;
+        }
+        EndTextEdit();
+    }
+
+    /// <summary>Close the inline editor (Esc, click outside, selection change). The text is already committed.</summary>
+    public void EndTextEdit()
+    {
+        if (!_isEditing || _editBox is null || _textBlock is null) return;
+        _isEditing = false;
+        var box = _editBox;
+        _editBox = null;
+        box.TextChanged -= OnEditorTextChanged;
+        box.LostKeyboardFocus -= OnEditorLostKeyboardFocus;
+        box.KeyDown -= OnEditorKeyDown;
+
+        // Commit anything the last TextChanged did not (defensive; normally a no-op).
+        var main = GetMainViewModel();
+        if (main is not null && main.UpdateElementText(ViewModel, box.Text, pushUndo: !_editHasChanges))
+            Modified?.Invoke();
+
+        _root.Children.Remove(box);
+        _textBlock.Visibility = Visibility.Visible;
         RefreshVisual();
     }
 }

@@ -68,6 +68,27 @@ public partial class MainViewModel
         NotifyFormatState();
     }
 
+    // ── Inline text editing ──────────────────────────────────────────
+
+    /// <summary>
+    /// Write text typed in the canvas editor to <paramref name="element"/>. Called on
+    /// every keystroke, so thumbnails follow the typing. Line breaks are stored as
+    /// <c>\n</c> (a WPF <c>TextBox</c> inserts <c>\r\n</c> on Enter). With
+    /// <paramref name="pushUndo"/> (the first change of an edit session) an undo
+    /// snapshot is taken first, so one Undo reverts the whole edit.
+    /// </summary>
+    /// <returns>Whether the text changed.</returns>
+    public bool UpdateElementText(ElementViewModel element, string text, bool pushUndo)
+    {
+        if (!element.IsText) return false;
+        text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+        if (element.Text == text) return false;
+        if (pushUndo) PushUndoSnapshot();
+        element.Text = text;
+        IsDirty = true;
+        return true;
+    }
+
     /// <summary>Select every element on the current slide (Ctrl+A).</summary>
     [RelayCommand]
     private void SelectAll()

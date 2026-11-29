@@ -15,7 +15,6 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        Helpers.InputDiagnostics.Install(); // TEMPORARY
 
         var localization = LocalizationService.Instance;
         localization.SetLanguage(localization.LoadPersistedLanguage());
