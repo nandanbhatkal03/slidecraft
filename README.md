@@ -72,6 +72,14 @@ dotnet test
 | `ShellTests.cs` | Title-bar command search, window title, theme persistence, recent files, slideshow start, notes |
 | `LocalizationTests.cs` | English/Kannada key parity, every Kannada value translated, `{0}` placeholders match, switching and persistence |
 | `ResourceKeyUsageTests.cs` | Every string key used in code exists in both languages; no unused keys; no literal text in XAML |
+| `TextEditingAndFontTests.cs` | Typed text commits to the model and marks the deck dirty; one undo step per edit; editing keys never reach window shortcuts; Kannada + English save/open round trip; per-script runs tagged `en-US` / `kn-IN`; `SlideFontFamily` / `AppFontFamily` resources and the bundled Noto Sans Kannada resolve; "Calibri Light" bold/italic |
+| `UiSmokeTests.cs` | **Opt-in** (FlaUI): starts the app, clicks the empty title placeholder, types `Hello`, checks the editor, the rendered slide text and the `*` in the title. It moves the real mouse and keyboard, so it is skipped unless `SLIDECRAFT_UI_TESTS=1` |
+
+To run the UI smoke test too (do not touch the mouse or keyboard while it runs):
+
+```powershell
+$env:SLIDECRAFT_UI_TESTS = "1"; dotnet test --filter UiSmokeTests; Remove-Item Env:SLIDECRAFT_UI_TESTS
+```
 
 Set `SLIDECRAFT_E2E_OUTPUT` to a folder before `dotnet test` to keep the generated decks for opening in PowerPoint or LibreOffice. The click-by-click manual test script is [docs/ManualTestChecklist.md](docs/ManualTestChecklist.md).
 
@@ -82,6 +90,7 @@ Set `SLIDECRAFT_E2E_OUTPUT` to a folder before `dotnet test` to keep the generat
 | **DocumentFormat.OpenXml (3.5.1)** | Read and write `.pptx` presentations | Official Microsoft Open XML SDK, MIT licence, assignment-recommended for C#; produces valid PresentationML without Office installed. |
 | **Fluent.Ribbon (11.0.2)** | Office-style ribbon, Backstage (File tab), Quick Access Toolbar, ribbon window and light/dark theming (via its ControlzEx `ThemeManager`) | MIT licence, maintained, targets `net8.0-windows`; the mature open-source WPF ribbon that reproduces Office behaviour (groups that shrink and collapse on narrow windows, KeyTips, Backstage) without depending on Office. Icons are glyphs from the Windows "Segoe Fluent Icons" / "Segoe MDL2 Assets" fonts, so no Microsoft image assets are copied. |
 | **CommunityToolkit.Mvvm (8.4.2)** | MVVM helpers | Source generators for `[ObservableProperty]` and `[RelayCommand]` keep the view models small. |
+| **FlaUI.UIA3 (5.0.0)** — tests only | UI Automation for the opt-in smoke test | MIT licence; drives the real app through Windows UI Automation. |
 
 ## Keyboard shortcuts
 
@@ -105,9 +114,41 @@ Help › Keyboard Shortcuts shows the same list inside the app.
 - Only the interface is translated; text you type on slides is never changed.
 - Kannada renders with the Nirmala UI font (included with Windows 10/11).
 
+## Fonts
+
+Both font chains are defined once, in `src/slidecraft/Helpers/SlideFonts.cs`. WPF falls back per character, so mixed English and Kannada text renders without any setting.
+
+| Resource | Used for | Chain |
+|---|---|---|
+| `SlideFontFamily` | Slide text and the inline text editor | the text box's font (default Calibri) → Nirmala UI → Noto Sans Kannada (bundled) |
+| `AppFontFamily` | Ribbon, panes, dialogs | Segoe UI Variable Text → Segoe UI → Nirmala UI → Noto Sans Kannada (bundled) |
+
+- **Noto Sans Kannada** (Regular and Bold, v2.006 from [notofonts/kannada](https://github.com/notofonts/kannada)) is bundled as a WPF resource in `src/slidecraft/Assets/Fonts/` under the SIL Open Font License 1.1 ([LICENSES/NotoSansKannada-OFL.txt](LICENSES/NotoSansKannada-OFL.txt)). It is only a safeguard: Nirmala UI is used first.
+- **Saved .pptx files do not embed fonts.** Kannada runs are written with `lang="kn-IN"` and Nirmala UI as the complex-script font, so PowerPoint on Windows 10/11 shows them correctly. On a computer without Nirmala UI (for example macOS), PowerPoint substitutes another Kannada font.
+- Fonts named after a face, such as the title font "Calibri Light", are drawn with the real family at that weight, so Bold and Italic work on them as in PowerPoint.
+
+## Troubleshooting
+
+### Typing Kannada
+
+1. Open Windows **Settings › Time & language › Language & region**.
+2. Under **Preferred languages** choose **Add a language**, search for **Kannada (ಕನ್ನಡ)**, and install it.
+3. Select Kannada › **⋯ › Language options › Add a keyboard**: **Kannada Phonetic** (type the sound in English letters, e.g. `namaskaara`, and pick the suggestion) or **Kannada** (InScript layout).
+4. In the app, click into a text box and press **Win+Space** (or click the language indicator on the taskbar) to switch between English and Kannada.
+
+Pasting Kannada text (Ctrl+V) works without installing anything.
+
+### Which fonts are used
+
+Slide text uses the text box's font, then **Nirmala UI**, then the bundled **Noto Sans Kannada**; the interface uses **Segoe UI Variable Text / Segoe UI**, then the same Kannada fonts. Nirmala UI ships with Windows 10 and 11, so nothing needs installing (see [Fonts](#fonts)). If Kannada shows as boxes, check that Nirmala UI is present in **Settings › Personalization › Fonts**; the bundled Noto Sans Kannada is used if it is not.
+
+### Typing does nothing on the slide
+
+Single-click an empty placeholder (**Click to add title**) or double-click a text box: a caret appears and the box enters edit mode. A single click on a text box that already has text only selects it (so it can be moved). Esc or a click outside ends editing; the text is already saved to the slide.
+
 ## Limitations
 
 - Charts, SmartArt, tables, groups and animations from other decks are not imported (they are skipped and reported).
-- Formatting is per text box, not per character: on import, the first run's formatting applies to the whole box.
+- Formatting is per text box, not per character: Bold, Italic, Underline, size, font, colour and alignment apply to the whole box, also while editing with only part of the text selected. On import, the first run's formatting applies to the whole box.
 - One slide size (Widescreen 16:9); no themes, shapes, bullets or animations (their ribbon buttons are disabled).
 - The title-bar search box is not reachable through UI Automation tree navigation (a Fluent.Ribbon limitation); use Alt+Q to focus it.

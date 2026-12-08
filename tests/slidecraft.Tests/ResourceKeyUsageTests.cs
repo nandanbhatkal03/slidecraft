@@ -13,7 +13,7 @@ namespace slidecraft.Tests;
 public sealed class ResourceKeyUsageTests
 {
     /// <summary>Non-string resources and the untranslated language names, which live elsewhere.</summary>
-    private static readonly Regex NonStringKey = new(@"^(App\.|AppFontFamily$|IconFont$|LangName_|Fluent\.|HexToBrush$|BoolToVisibility$)");
+    private static readonly Regex NonStringKey = new(@"^(App\.|AppFontFamily$|SlideFontFamily$|IconFont$|LangName_|Fluent\.|HexToBrush$|BoolToVisibility$)");
 
     private static string SourceRoot()
     {

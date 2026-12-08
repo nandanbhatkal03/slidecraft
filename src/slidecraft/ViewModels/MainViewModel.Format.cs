@@ -44,7 +44,10 @@ public partial class MainViewModel
         if (targets.Count == 0) return;
         PushUndoSnapshot();
         foreach (var t in targets) apply(t);
-        MarkChanged();
+        // No canvas rebuild: each canvas element and thumbnail redraws itself from
+        // PropertyChanged, and a rebuild would close an open inline text editor.
+        IsDirty = true;
+        NotifyFormatState();
     }
 
     // ── Character formatting ─────────────────────────────────────────

@@ -5,6 +5,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- Font chains first: the styles below use AppFontFamily. -->
+                <ResourceDictionary Source="Resources/Fonts.xaml" />
                 <!-- Fluent.Ribbon control styles; the colour theme is applied at startup by ThemeService. -->
                 <ResourceDictionary Source="pack://application:,,,/Fluent;component/Themes/Generic.xaml" />
                 <ResourceDictionary Source="Resources/LanguageNames.xaml" />
@@ -14,11 +16,7 @@
                 <ResourceDictionary Source="Resources/Strings.en.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!--
-              UI font with Kannada fallback. Nirmala UI ships with Windows 10/11 and
-              shapes Kannada correctly; Segoe UI / Noto Sans Kannada are fallbacks.
-            -->
-            <FontFamily x:Key="AppFontFamily">Segoe UI, Nirmala UI, Noto Sans Kannada</FontFamily>
+            <!-- AppFontFamily and SlideFontFamily come from Resources/Fonts.xaml (merged first). -->
 
             <!-- Popups (context menus, tooltips) do not inherit the window font. -->
             <Style TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">

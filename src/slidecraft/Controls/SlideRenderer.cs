@@ -46,7 +46,7 @@ public static class SlideRenderer
                 Text = element.Text,
                 FontSize = element.FontSize,
                 FontFamily = element.FontFamilyValue,
-                FontWeight = element.Bold ? FontWeights.Bold : FontWeights.Normal,
+                FontWeight = element.FontWeightValue,
                 FontStyle = element.Italic ? FontStyles.Italic : FontStyles.Normal,
                 TextDecorations = element.TextDecorationsValue,
                 TextAlignment = element.TextAlignmentValue,
@@ -56,7 +56,7 @@ public static class SlideRenderer
                 Height = element.Height,
                 Padding = ElementViewModel.TextPadding,
                 VerticalAlignment = element.VerticalAlignmentValue
-            }.WrapForAnchor(element);
+            }.WithTextOptions().WrapForAnchor(element);
         }
         if (element.IsImage && element.ImageSource is not null)
         {
@@ -69,6 +69,14 @@ public static class SlideRenderer
             };
         }
         return null;
+    }
+
+    /// <summary>Ideal formatting (exact shaping at any scale, for Kannada conjuncts) and automatic anti-aliasing.</summary>
+    private static TextBlock WithTextOptions(this TextBlock text)
+    {
+        TextOptions.SetTextFormattingMode(text, TextFormattingMode.Ideal);
+        TextOptions.SetTextRenderingMode(text, TextRenderingMode.Auto);
+        return text;
     }
 
     /// <summary>Put a text block in a fixed-size box so its vertical anchor (top/middle/bottom) applies.</summary>

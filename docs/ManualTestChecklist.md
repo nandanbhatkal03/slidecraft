@@ -128,6 +128,23 @@ Tick each box; if something fails, note the step number and what you saw.
 59. [ ] Open `test-en.pptx`, `test-notes.pptx` and `test-kn.pptx` in **Microsoft PowerPoint**. **Expect:** no "PowerPoint found a problem with content… Repair" prompt; title placeholders behave as titles (Outline view shows them); Transitions tab shows Fade/Push/Wipe; View › Notes Page shows the notes; Kannada is shaped correctly and Review › Language shows Kannada for it.
 60. [ ] Open the same files in **LibreOffice Impress**. **Expect:** no repair or "corrupt file" dialog; text, pictures, transitions and notes present.
 
+## Part 5 — Typing English and Kannada
+
+Needs the Windows Kannada keyboard (see README › Troubleshooting). Run the whole part once in the **Light** theme and once in the **Dark** theme (File › Options › Theme), then once more at **125 %** display scaling (Windows Settings › System › Display › Scale).
+
+61. [ ] New presentation. Single-click **Click to add title** and type `Hello World`. **Expect:** a caret appears at once; the text appears as you type in black on the white slide (also in the Dark theme); the dashed outline and prompt disappear; the thumbnail updates while you type; the window title gets a `*`.
+62. [ ] Still in the title: press Left arrow ×3, Backspace, Delete, Home, End, Enter, then type `line 2`. **Expect:** the caret moves and edits inside the text; Enter starts a new line; **no** slide is deleted and the slide does not change.
+63. [ ] Ctrl+A, Ctrl+C, End, Ctrl+V, Ctrl+Z, Ctrl+Y inside the title. **Expect:** they select, copy, paste, undo and redo **text in the box**; no element is copied, pasted or deleted. With nothing selected, Ctrl+X does not cut the whole box.
+64. [ ] Press Esc. **Expect:** editing ends, the box stays selected with its handles. Click empty slide space: the selection clears.
+65. [ ] Insert › Text Box, double-click the new box. **Expect:** edit mode with all existing text selected. Type `Text box`. Click outside: the text stays.
+66. [ ] Click the notes pane and type `English notes`. **Expect:** text appears in the notes pane.
+67. [ ] Press Alt+Q and type `bold`. **Expect:** text appears in the title-bar search box and a **Bold** result is listed. Press Esc.
+68. [ ] Switch to the Kannada keyboard (Win+Space). Click **Click to add subtitle** and type `ನಮಸ್ಕಾರ ಜಗತ್ತು` (with the **Kannada Phonetic** keyboard type `namaskaara jagattu` and pick the suggestions; or use the InScript **Kannada** keyboard). **Expect:** each character appears as typed; conjuncts such as ಸ್ಕಾ and ತ್ತು are joined, not shown as separate letters with a visible ್; nothing is clipped at the top or bottom. Repeat in a text box and the notes pane.
+69. [ ] Copy `ನಮಸ್ಕಾರ ಜಗತ್ತು Hello` from Notepad or a browser and paste it into a text box with Ctrl+V. **Expect:** pasted exactly, Kannada and English both shaped correctly.
+70. [ ] Select a text box (not editing) and click **Bold**, **Italic**, **Underline**, then **Increase Font Size** twice. **Expect:** the whole box changes, including Kannada. Then double-click the box and press Ctrl+B / Ctrl+I / Ctrl+U and the ribbon buttons while the caret is in the text. **Expect:** the whole box toggles formatting (range formatting is not supported) and you **stay in edit mode** — keep typing and the characters still appear. Also check the title (font Calibri Light): Bold and Italic must visibly apply.
+71. [ ] Save as `test-typing.pptx`, close the app, reopen it and open the file. **Expect:** every text box, placeholder and the notes have exactly the text typed (compare with steps 61–70), including formatting.
+72. [ ] Open `test-typing.pptx` in **PowerPoint**. **Expect:** Kannada is shaped correctly in Nirmala UI; Review › Language on the Kannada text shows Kannada; English text shows English (United States).
+
 ---
 
 ## Result
@@ -147,3 +164,4 @@ Tick each box; if something fails, note the step number and what you saw.
 | Kannada | 52–57 | | |
 | 125 % scaling | 58 | | |
 | PowerPoint / LibreOffice | 59–60 | | |
+| Typing English and Kannada (light, dark, 125 %) | 61–72 | | |
